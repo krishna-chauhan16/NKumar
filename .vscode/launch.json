@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-SchoolApi<main>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "school.main.SchoolApi",
+            "projectName": "main",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}
