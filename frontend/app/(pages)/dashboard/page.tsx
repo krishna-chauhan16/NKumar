@@ -21,9 +21,14 @@ import {
   Users,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { AddProductModal, type BagProductInput } from '@/components/dashboard/add-product-modal'
+import { MasterCatalogModal } from '@/components/dashboard/master-catalog-modal'
+import { Database } from 'lucide-react'
 
 export default function Dashboard() {
   const [dateRange, setDateRange] = useState('Aug 2026')
+  const [addModalOpen, setAddModalOpen] = useState(false)
+  const [masterModalOpen, setMasterModalOpen] = useState(false)
 
   return (
     <div className="space-y-6">
@@ -37,17 +42,42 @@ export default function Dashboard() {
             Real-time analytics, inventory levels, and order operations.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setMasterModalOpen(true)}
+            className="h-9 gap-1.5 text-xs border-primary/30 text-primary hover:bg-primary/10 cursor-pointer"
+          >
+            <Database className="size-3.5" />
+            Item Master Catalog
+          </Button>
           <Button variant="outline" size="sm" className="h-9 gap-1.5 text-xs">
             <Download className="size-3.5" />
             Export Data
           </Button>
-          <Button size="sm" className="h-9 gap-1.5 text-xs bg-primary text-primary-foreground">
+          <Button
+            size="sm"
+            onClick={() => setAddModalOpen(true)}
+            className="h-9 gap-1.5 text-xs bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer"
+          >
             <Plus className="size-3.5" />
             Add Product
           </Button>
         </div>
       </div>
+
+      {/* Add Product Modal */}
+      <AddProductModal
+        open={addModalOpen}
+        onClose={() => setAddModalOpen(false)}
+      />
+
+      {/* Item Master Catalog Modal */}
+      <MasterCatalogModal
+        open={masterModalOpen}
+        onClose={() => setMasterModalOpen(false)}
+      />
 
       {/* ── Metric Stats Cards ── */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
