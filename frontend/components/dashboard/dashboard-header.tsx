@@ -61,11 +61,11 @@ export function DashboardHeader() {
                   N Kumar
                 </span>
                 <span className="rounded bg-gold/15 px-1.5 py-0.5 text-[10px] font-semibold text-gold-foreground uppercase tracking-wider">
-                  Admin
+                  Nadiad Admin
                 </span>
               </div>
               <span className="text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
-                Merchant Operations
+                Nexus-1 Showroom & Workshop
               </span>
             </div>
           </Link>

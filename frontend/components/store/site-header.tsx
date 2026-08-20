@@ -48,11 +48,24 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 w-full">
       {/* Top announcement bar */}
       <div className="bg-primary text-primary-foreground">
-        <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-2 text-center text-xs font-medium sm:text-sm">
-          <span>
-            Manufacturer + Multibrand Showroom · Free shipping over ₹2,999 ·
-            Pan-India delivery
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2 text-xs font-medium sm:text-sm">
+          <span className="truncate">
+            📍 101, Nadiad Nexus-1, Opp. McDonald's, College Road, Nadiad · Bag Manufacturer & Multibrand Showroom
           </span>
+          <div className="flex items-center gap-3 shrink-0">
+            <a
+              href="tel:+919998233335"
+              className="hidden md:inline-flex items-center gap-1 font-semibold hover:text-gold transition-colors"
+            >
+              <Phone className="size-3.5" /> +91 99982 33335
+            </a>
+            <Link
+              href="/dashboard"
+              className="rounded-full bg-gold px-2.5 py-0.5 text-[11px] font-bold text-gold-foreground hover:bg-gold/90 transition-colors"
+            >
+              Seller Dashboard
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -161,8 +174,8 @@ export function SiteHeader() {
               <Search className="size-5" />
             </Link>
             <a
-              href="tel:+919000000000"
-              aria-label="Call us"
+              href="tel:+919998233335"
+              aria-label="Call N. Kumar The Bag Shop"
               className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'hidden sm:inline-flex')}
             >
               <Phone className="size-5" />
@@ -202,7 +215,7 @@ export function SiteHeader() {
           </div>
         </div>
       </div>
-      <AuthButtons mode={mode} open={open} setOpen={setOpen}  setMode={setMode}/>
+      <AuthButtons mode={mode} open={open} setOpen={setOpen} />
     </header>
-  );
+  )
 }

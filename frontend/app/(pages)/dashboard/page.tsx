@@ -47,19 +47,19 @@ export default function Dashboard() {
             variant="outline"
             size="sm"
             onClick={() => setMasterModalOpen(true)}
-            className="h-9 gap-1.5 text-xs border-primary/30 text-primary hover:bg-primary/10 cursor-pointer"
+            className="h-9 gap-1.5 text-xs border-primary/30 text-primary hover:bg-primary/10 cursor-pointer font-medium"
           >
             <Database className="size-3.5" />
-            Item Master Catalog
+            Master Management Center
           </Button>
           <Button variant="outline" size="sm" className="h-9 gap-1.5 text-xs">
             <Download className="size-3.5" />
-            Export Data
+            Export Inventory
           </Button>
           <Button
             size="sm"
             onClick={() => setAddModalOpen(true)}
-            className="h-9 gap-1.5 text-xs bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer"
+            className="h-9 gap-1.5 text-xs bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer shadow-xs"
           >
             <Plus className="size-3.5" />
             Add Product
@@ -73,10 +73,14 @@ export default function Dashboard() {
         onClose={() => setAddModalOpen(false)}
       />
 
-      {/* Item Master Catalog Modal */}
+      {/* Master Management Center Modal */}
       <MasterCatalogModal
         open={masterModalOpen}
         onClose={() => setMasterModalOpen(false)}
+        onSelectMaster={() => {
+          setMasterModalOpen(false)
+          setAddModalOpen(true)
+        }}
       />
 
       {/* ── Metric Stats Cards ── */}

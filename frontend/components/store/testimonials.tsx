@@ -2,22 +2,22 @@ import { Quote, Star } from 'lucide-react'
 
 const reviews = [
   {
-    name: 'Priya Sharma',
-    location: 'Mumbai',
+    name: 'Jignesh Patel',
+    location: 'Nadiad (College Road)',
     rating: 5,
-    text: 'The N Kumar Originals leather backpack is stunning. You can feel the craftsmanship — and it cost far less than the big showroom brands.',
+    text: 'The N Kumar Originals handcrafted leather laptop bag is outstanding! Their Nadiad workshop quality is far superior to branded mass-produced bags, at half the price.',
   },
   {
-    name: 'Rahul Verma',
-    location: 'Delhi',
+    name: 'Hardik Shah',
+    location: 'Anand / Vidyanagar',
     rating: 5,
-    text: 'Bought a VIP trolley for a family trip. Delivery was quick and the pricing beat every other store I checked. Highly recommend.',
+    text: 'Visited their showroom at Nadiad Nexus-1. Best place in Kheda district for VIP and Safari trolley luggage. Honest guidance and official brand warranty support.',
   },
   {
-    name: 'Ananya Iyer',
-    location: 'Bengaluru',
-    rating: 4,
-    text: 'Loved the variety — got a Lavie handbag and a Baggit tote in one order. Easy returns gave me the confidence to try both.',
+    name: 'Bhavika Desai',
+    location: 'Nadiad',
+    rating: 5,
+    text: 'Ordered school bags for my kids and a travel duffle. High quality stitching, durable zips, and prompt local delivery. Proud of N. Kumar The Bag Shop!',
   },
 ]
 

@@ -5,9 +5,12 @@ import {
   AlertTriangle,
   ArrowRight,
   Briefcase,
+  Building2,
   Check,
   CheckCircle2,
   Database,
+  Factory,
+  Hammer,
   Image as ImageIcon,
   IndianRupee,
   Layers,
@@ -18,7 +21,9 @@ import {
   Search,
   Shield,
   Sparkles,
+  Store,
   Tag,
+  Truck,
   Upload,
   X,
 } from 'lucide-react'
@@ -29,17 +34,27 @@ import {
   findMasterBySKU,
   getMasterItems,
   saveMasterItem,
+  getBrands,
+  getCategories,
+  getMaterials,
+  getVendors,
   type MasterItem,
-} from '@/lib/item-master'
+  type BrandMaster,
+  type CategoryMaster,
+  type MaterialMaster,
+  type VendorMaster,
+} from '@/lib/master-store'
 import { MasterCatalogModal } from './master-catalog-modal'
 
 export type BagProductInput = {
   name: string
   sku: string
+  productSource: 'in-house' | 'traded'
   brand: string
   category: string
   stockQuantity: number
   lowStockThreshold: number
+  costPrice: number
   mrp: number
   price: number
   material: string
@@ -52,37 +67,13 @@ export type BagProductInput = {
   colors: string[]
   badge: string
   description: string
+  // Manufacturing specific
+  batchCode?: string
+  workshopTag?: string
+  // Traded specific
+  vendorId?: string
+  mpn?: string
 }
-
-const CATEGORIES = [
-  'Travel Bags & Trolleys',
-  'Backpacks',
-  'Handbags',
-  'Office Bags',
-  'Duffle Bags',
-  'School Bags',
-  'Wallets',
-]
-
-const BRANDS = [
-  'N Kumar Originals',
-  'VIP',
-  'Lavie',
-  'Baggit',
-  'Kamiliant',
-  'American Tourister',
-  'Safari',
-]
-
-const MATERIALS = [
-  'Polycarbonate Hard-Shell',
-  'Full-Grain Genuine Leather',
-  'Vegan PU Leather',
-  'Water-Resistant 900D Polyester',
-  'Heavy-Duty Canvas',
-  'Ripstop Oxford Nylon',
-  'High-Grade ABS + PC Film',
-]
 
 const WHEEL_OPTIONS = [
   'None (Hand Carry / Backpack)',
@@ -120,32 +111,48 @@ export function AddProductModal({
   const [formData, setFormData] = useState<BagProductInput>({
     name: '',
     sku: '',
+    productSource: 'in-house',
     brand: 'N Kumar Originals',
     category: 'Travel Bags & Trolleys',
     stockQuantity: 50,
     lowStockThreshold: 10,
+    costPrice: 1600,
     mrp: 5999,
     price: 2999,
-    material: 'Polycarbonate Hard-Shell',
+    material: 'Polycarbonate Hard-Shell (German Bayer Grade)',
     capacity: '45 Litres (55cm Cabin)',
     laptopSize: 'Up to 15.6 inch',
     lockType: 'TSA Approved Combination Lock',
     wheels: '4-Wheel 360° Silent Spinners',
     waterResistance: 'Water Resistant',
-    warranty: '3 Years Manufacturer Warranty',
+    warranty: '5 Years Workshop Warranty (Nadiad)',
     colors: ['#1F2937', '#8D6E63'],
-    badge: 'New Arrival',
+    badge: 'In-House Handcrafted in Nadiad',
     description: '',
+    batchCode: 'LOT-2026-NKR-01',
+    workshopTag: 'Handmade in Nadiad Workshop',
+    vendorId: '',
+    mpn: '',
   })
+
+  const [brands, setBrands] = useState<BrandMaster[]>([])
+  const [categories, setCategories] = useState<CategoryMaster[]>([])
+  const [materials, setMaterials] = useState<MaterialMaster[]>([])
+  const [vendors, setVendors] = useState<VendorMaster[]>([])
+  const [availableMasters, setAvailableMasters] = useState<MasterItem[]>([])
 
   const [autofilledItem, setAutofilledItem] = useState<MasterItem | null>(null)
   const [saveToMaster, setSaveToMaster] = useState(false)
   const [masterCatalogOpen, setMasterCatalogOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [availableMasters, setAvailableMasters] = useState<MasterItem[]>([])
 
+  // Refresh dynamic master data on open
   useEffect(() => {
     if (open) {
+      setBrands(getBrands())
+      setCategories(getCategories())
+      setMaterials(getMaterials())
+      setVendors(getVendors())
       setAvailableMasters(getMasterItems())
     }
   }, [open, masterCatalogOpen])
@@ -154,14 +161,19 @@ export function AddProductModal({
 
   // Function to apply master item to form
   const applyMasterItem = (master: MasterItem) => {
+    const isMasterInHouse =
+      master.productSource === 'in-house' || master.brand === 'N Kumar Originals'
+
     setFormData((prev) => ({
       ...prev,
       sku: master.sku,
       name: master.name,
+      productSource: isMasterInHouse ? 'in-house' : 'traded',
       brand: master.brand || prev.brand,
       category: master.category || prev.category,
       mrp: master.defaultMrp || prev.mrp,
       price: master.defaultPrice || prev.price,
+      costPrice: Math.round((master.defaultPrice || prev.price) * 0.55),
       material: master.material || prev.material,
       capacity: master.capacity || prev.capacity,
       laptopSize: master.laptopSize || prev.laptopSize,
@@ -172,6 +184,9 @@ export function AddProductModal({
       colors: master.defaultColors?.length ? master.defaultColors : prev.colors,
       badge: master.badge || prev.badge,
       description: master.description || prev.description,
+      workshopTag: isMasterInHouse
+        ? 'Handcrafted in Nadiad Workshop'
+        : prev.workshopTag,
     }))
     setAutofilledItem(master)
     toast.success(`✨ Auto-fetched master details for "${master.sku}"!`)
@@ -187,6 +202,30 @@ export function AddProductModal({
       applyMasterItem(match)
     } else {
       setAutofilledItem(null)
+    }
+  }
+
+  // Handle Product Source switch
+  const handleSourceChange = (source: 'in-house' | 'traded') => {
+    if (source === 'in-house') {
+      setFormData((prev) => ({
+        ...prev,
+        productSource: 'in-house',
+        brand: 'N Kumar Originals',
+        badge: 'In-House Handcrafted in Nadiad',
+        warranty: '5 Years Workshop Warranty (Nadiad)',
+        workshopTag: 'Handcrafted in Nadiad Workshop',
+      }))
+    } else {
+      const firstTradedBrand =
+        brands.find((b) => b.type === 'traded')?.name || 'VIP'
+      setFormData((prev) => ({
+        ...prev,
+        productSource: 'traded',
+        brand: firstTradedBrand,
+        badge: `Authorized ${firstTradedBrand} Dealer`,
+        warranty: '3 Years Official Brand Warranty',
+      }))
     }
   }
 
@@ -236,13 +275,14 @@ export function AddProductModal({
           defaultColors: formData.colors,
           badge: formData.badge,
           description: formData.description,
+          productSource: formData.productSource,
         })
       }
 
-      await new Promise((res) => setTimeout(res, 350))
+      await new Promise((res) => setTimeout(res, 300))
 
       toast.success(
-        `Added "${formData.name}" with ${formData.stockQuantity} units in stock!`
+        `Added "${formData.name}" [${formData.sku}] with ${formData.stockQuantity} units in stock!`
       )
 
       onAddProduct?.(formData)
@@ -255,25 +295,29 @@ export function AddProductModal({
     }
   }
 
+  const estimatedMargin = Math.max(0, formData.price - formData.costPrice)
+  const marginPercent =
+    formData.price > 0 ? Math.round((estimatedMargin / formData.price) * 100) : 0
+
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-        <div className="relative w-full max-w-3xl rounded-2xl border border-border bg-card p-5 sm:p-7 shadow-2xl my-auto animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] overflow-y-auto">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+        <div className="relative w-full max-w-4xl rounded-2xl border border-border bg-card p-5 sm:p-7 shadow-2xl my-auto animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] overflow-y-auto">
           {/* Header */}
           <div className="flex items-center justify-between pb-4 border-b border-border">
             <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-gold/15 text-gold-foreground font-bold">
-                <Package className="size-5 text-gold" />
+              <div className="flex size-11 items-center justify-center rounded-xl bg-gold/15 text-gold font-bold">
+                <Package className="size-6" />
               </div>
               <div>
                 <h2 className="text-lg font-bold font-serif text-foreground flex items-center gap-2">
-                  Add New Bag Product
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                    Auto-Fetch Enabled
+                  Add Bag Product
+                  <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold text-primary">
+                    N. Kumar (Nadiad)
                   </span>
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  Enter SKU code to auto-fetch details from Master Catalog, or customize manually.
+                  Choose whether this bag is manufactured in-house or sourced from brand partners.
                 </p>
               </div>
             </div>
@@ -286,13 +330,52 @@ export function AddProductModal({
             </button>
           </div>
 
+          {/* ── Product Source Switcher ── */}
+          <div className="mt-4 grid grid-cols-2 gap-3 p-1.5 bg-secondary/50 rounded-2xl border border-border">
+            <button
+              type="button"
+              onClick={() => handleSourceChange('in-house')}
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-semibold text-xs transition-all ${
+                formData.productSource === 'in-house'
+                  ? 'bg-gold text-gold-foreground shadow-md font-bold'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-card/60'
+              }`}
+            >
+              <Factory className="size-4" />
+              <div className="text-left">
+                <div className="leading-none">🛠️ In-House Manufacturing</div>
+                <div className="text-[10px] font-normal opacity-85">
+                  N. Kumar Originals (Nadiad Workshop)
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleSourceChange('traded')}
+              className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-semibold text-xs transition-all ${
+                formData.productSource === 'traded'
+                  ? 'bg-primary text-primary-foreground shadow-md font-bold'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-card/60'
+              }`}
+            >
+              <Store className="size-4" />
+              <div className="text-left">
+                <div className="leading-none">🏷️ Multi-Brand Retail</div>
+                <div className="text-[10px] font-normal opacity-85">
+                  VIP, Safari, Skybags, Tourister, Lavie
+                </div>
+              </div>
+            </button>
+          </div>
+
           {/* Master Autofill Quick Selector Bar */}
-          <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="mt-3.5 rounded-xl border border-primary/20 bg-primary/5 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="flex items-center gap-2">
               <Sparkles className="size-4 text-primary shrink-0" />
               <div className="text-xs">
-                <span className="font-semibold text-foreground">Quick Master Template:</span>{' '}
-                <span className="text-muted-foreground">Select a pre-configured bag code</span>
+                <span className="font-semibold text-foreground">Auto-Fetch Master SKU:</span>{' '}
+                <span className="text-muted-foreground">Select a pre-configured template</span>
               </div>
             </div>
 
@@ -303,10 +386,10 @@ export function AddProductModal({
                   if (m) applyMasterItem(m)
                 }}
                 defaultValue=""
-                className="h-8 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground font-medium"
+                className="h-8 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground font-medium max-w-[220px]"
               >
                 <option value="" disabled>
-                  ⚡ Select Master SKU...
+                  ⚡ Select Template SKU...
                 </option>
                 {availableMasters.map((m) => (
                   <option key={m.sku} value={m.sku}>
@@ -323,7 +406,7 @@ export function AddProductModal({
                 className="h-8 gap-1 text-[11px] text-primary border-primary/30 hover:bg-primary/10 whitespace-nowrap"
               >
                 <Database className="size-3" />
-                Manage Master
+                Manage Masters
               </Button>
             </div>
           </div>
@@ -334,14 +417,14 @@ export function AddProductModal({
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
                 <span>
-                  <strong>Master Applied:</strong> Auto-fetched details for{' '}
+                  <strong>Master Template Applied:</strong> Loaded specifications for{' '}
                   <span className="font-semibold font-mono">[{autofilledItem.sku}]</span> {autofilledItem.name}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setAutofilledItem(null)}
-                className="text-[11px] font-medium underline opacity-80 hover:opacity-100"
+                className="text-[11px] font-medium underline opacity-80 hover:opacity-100 cursor-pointer"
               >
                 Clear
               </button>
@@ -354,17 +437,18 @@ export function AddProductModal({
             <div className="space-y-3">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-primary">
                 <Tag className="size-3.5" />
-                <span>General Information</span>
+                <span>General Product Details</span>
               </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1.5">
                   <label className="font-medium text-foreground flex items-center justify-between">
-                    <span>SKU / Master Code <span className="text-destructive">*</span></span>
-                    <span className="text-[10px] text-muted-foreground font-normal">Type to auto-fetch</span>
+                    <span>SKU / Product Code <span className="text-destructive">*</span></span>
+                    <span className="text-[10px] text-muted-foreground font-normal">Auto-fetches</span>
                   </label>
                   <Input
                     required
-                    placeholder="e.g. NK-TR-55"
+                    placeholder="e.g. NK-TR-55 / VIP-SKY-55"
                     value={formData.sku}
                     onChange={(e) => handleSKUChange(e.target.value)}
                     className="h-9 text-xs font-mono font-bold uppercase focus:border-primary"
@@ -373,7 +457,7 @@ export function AddProductModal({
 
                 <div className="sm:col-span-2 space-y-1.5">
                   <label className="font-medium text-foreground">
-                    Product Name <span className="text-destructive">*</span>
+                    Product Title <span className="text-destructive">*</span>
                   </label>
                   <Input
                     required
@@ -393,27 +477,51 @@ export function AddProductModal({
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                   >
-                    {CATEGORIES.map((c) => (
-                      <option key={c} value={c}>{c}</option>
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.name}>
+                        {c.name}
+                      </option>
                     ))}
                   </select>
                 </div>
+
                 <div className="space-y-1.5">
                   <label className="font-medium text-foreground">Brand *</label>
                   <select
                     className="w-full h-9 rounded-lg border border-border bg-background px-3 text-xs text-foreground focus:ring-1 focus:ring-ring"
                     value={formData.brand}
-                    onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
+                    onChange={(e) => {
+                      const brandName = e.target.value
+                      const selectedB = brands.find((b) => b.name === brandName)
+                      const isOwn = selectedB?.type === 'in-house' || brandName === 'N Kumar Originals'
+                      setFormData({
+                        ...formData,
+                        brand: brandName,
+                        productSource: isOwn ? 'in-house' : 'traded',
+                        badge: isOwn
+                          ? 'In-House Handcrafted in Nadiad'
+                          : `Authorized ${brandName} Dealer`,
+                      })
+                    }}
                   >
-                    {BRANDS.map((b) => (
-                      <option key={b} value={b}>{b}</option>
-                    ))}
+                    {brands
+                      .filter((b) =>
+                        formData.productSource === 'in-house'
+                          ? b.type === 'in-house'
+                          : b.type === 'traded'
+                      )
+                      .map((b) => (
+                        <option key={b.id} value={b.name}>
+                          {b.name} ({b.origin})
+                        </option>
+                      ))}
                   </select>
                 </div>
+
                 <div className="space-y-1.5">
-                  <label className="font-medium text-foreground">Display Badge</label>
+                  <label className="font-medium text-foreground">Store Display Badge</label>
                   <Input
-                    placeholder="e.g. Best Seller / 50% OFF"
+                    placeholder="e.g. Best Seller / Handcrafted in Nadiad"
                     value={formData.badge}
                     onChange={(e) => setFormData({ ...formData, badge: e.target.value })}
                     className="h-9 text-xs"
@@ -422,20 +530,114 @@ export function AddProductModal({
               </div>
             </div>
 
-            {/* Section 2: Stock Quantity & Pricing */}
+            {/* ── Section 2: Specific Details based on In-House vs Traded ── */}
+            {formData.productSource === 'in-house' ? (
+              /* IN-HOUSE MANUFACTURING WORKFLOW */
+              <div className="space-y-3 rounded-xl border border-gold/40 bg-gold/5 p-3.5">
+                <div className="flex items-center justify-between text-xs font-semibold text-gold-foreground">
+                  <span className="flex items-center gap-1.5">
+                    <Factory className="size-4 text-gold" />
+                    In-House Production & Workshop Details (Nadiad Facility)
+                  </span>
+                  <span className="text-[10px] font-bold bg-gold/20 text-gold-foreground px-2 py-0.5 rounded-full">
+                    Direct Factory Pricing
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="font-medium text-foreground">Workshop Production Batch</label>
+                    <Input
+                      placeholder="e.g. LOT-2026-NKR-08"
+                      value={formData.batchCode}
+                      onChange={(e) => setFormData({ ...formData, batchCode: e.target.value })}
+                      className="h-9 text-xs font-mono"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="font-medium text-foreground">Craftsmanship / Workshop Tag</label>
+                    <Input
+                      placeholder="e.g. Handcrafted in Nadiad Workshop"
+                      value={formData.workshopTag}
+                      onChange={(e) => setFormData({ ...formData, workshopTag: e.target.value })}
+                      className="h-9 text-xs"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="font-medium text-foreground">In-House Workshop Warranty</label>
+                    <Input
+                      placeholder="e.g. 5 Years Workshop Warranty (Nadiad)"
+                      value={formData.warranty}
+                      onChange={(e) => setFormData({ ...formData, warranty: e.target.value })}
+                      className="h-9 text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              /* MULTI-BRAND RETAIL WORKFLOW */
+              <div className="space-y-3 rounded-xl border border-primary/30 bg-primary/5 p-3.5">
+                <div className="flex items-center justify-between text-xs font-semibold text-primary">
+                  <span className="flex items-center gap-1.5">
+                    <Store className="size-4" />
+                    Multi-Brand Authorized Retail & Supplier Sourcing
+                  </span>
+                  <span className="text-[10px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+                    100% Genuine Brand Partner
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="font-medium text-foreground">Procurement Vendor / Distributor</label>
+                    <select
+                      className="w-full h-9 rounded-lg border border-border bg-background px-3 text-xs text-foreground"
+                      value={formData.vendorId}
+                      onChange={(e) => setFormData({ ...formData, vendorId: e.target.value })}
+                    >
+                      <option value="">Select Authorized Vendor...</option>
+                      {vendors.map((v) => (
+                        <option key={v.id} value={v.id}>
+                          {v.name} ({v.city})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="font-medium text-foreground">Manufacturer Part No. (MPN / Model)</label>
+                    <Input
+                      placeholder="e.g. VIP-SKY-55-RED"
+                      value={formData.mpn}
+                      onChange={(e) => setFormData({ ...formData, mpn: e.target.value })}
+                      className="h-9 text-xs font-mono"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="font-medium text-foreground">Brand Warranty Coverage</label>
+                    <Input
+                      placeholder="e.g. 3 Years International Brand Warranty"
+                      value={formData.warranty}
+                      onChange={(e) => setFormData({ ...formData, warranty: e.target.value })}
+                      className="h-9 text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Section 3: Stock Quantity & Pricing (with Margins) */}
             <div className="space-y-3 rounded-xl border border-border bg-secondary/30 p-3.5">
               <div className="flex items-center justify-between text-xs font-semibold text-primary">
                 <span className="flex items-center gap-1.5">
-                  <Package className="size-3.5" />
-                  Inventory & Pricing Details
+                  <IndianRupee className="size-3.5" />
+                  Inventory & Margin Calculator
                 </span>
-                <span className="text-[11px] font-normal text-muted-foreground">
-                  Margin: ₹{(formData.mrp - formData.price).toLocaleString('en-IN')} (
-                  {Math.round(((formData.mrp - formData.price) / (formData.mrp || 1)) * 100) || 0}% Off)
+                <span className="text-[11px] font-semibold text-emerald-600">
+                  Gross Profit Margin: ₹{estimatedMargin.toLocaleString('en-IN')} ({marginPercent}%)
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div className="space-y-1.5">
                   <label className="font-medium text-foreground">
                     Stock Quantity <span className="text-destructive">*</span>
@@ -451,6 +653,7 @@ export function AddProductModal({
                     className="h-9 text-xs font-bold"
                   />
                 </div>
+
                 <div className="space-y-1.5">
                   <label className="font-medium text-foreground">Low Stock Alert</label>
                   <Input
@@ -463,6 +666,23 @@ export function AddProductModal({
                     className="h-9 text-xs"
                   />
                 </div>
+
+                <div className="space-y-1.5">
+                  <label className="font-medium text-foreground">
+                    Cost / Mfg Price (₹)
+                  </label>
+                  <Input
+                    type="number"
+                    min="0"
+                    value={formData.costPrice}
+                    onChange={(e) =>
+                      setFormData({ ...formData, costPrice: Math.max(0, parseInt(e.target.value) || 0) })
+                    }
+                    className="h-9 text-xs text-muted-foreground"
+                    title="Your purchase or manufacturing cost (hidden from buyers)"
+                  />
+                </div>
+
                 <div className="space-y-1.5">
                   <label className="font-medium text-foreground">
                     MRP (₹) <span className="text-destructive">*</span>
@@ -478,6 +698,7 @@ export function AddProductModal({
                     className="h-9 text-xs"
                   />
                 </div>
+
                 <div className="space-y-1.5">
                   <label className="font-medium text-foreground">
                     Selling Price (₹) <span className="text-destructive">*</span>
@@ -496,12 +717,13 @@ export function AddProductModal({
               </div>
             </div>
 
-            {/* Section 3: Bag Technical Specifications */}
+            {/* Section 4: Bag Technical Specifications */}
             <div className="space-y-3">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-primary">
                 <Layers className="size-3.5" />
                 <span>Bag & Luggage Specifications</span>
               </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1.5">
                   <label className="font-medium text-foreground">Material</label>
@@ -510,11 +732,14 @@ export function AddProductModal({
                     value={formData.material}
                     onChange={(e) => setFormData({ ...formData, material: e.target.value })}
                   >
-                    {MATERIALS.map((m) => (
-                      <option key={m} value={m}>{m}</option>
+                    {materials.map((m) => (
+                      <option key={m.id} value={m.name}>
+                        {m.name}
+                      </option>
                     ))}
                   </select>
                 </div>
+
                 <div className="space-y-1.5">
                   <label className="font-medium text-foreground">Capacity / Dimensions</label>
                   <Input
@@ -524,6 +749,7 @@ export function AddProductModal({
                     className="h-9 text-xs"
                   />
                 </div>
+
                 <div className="space-y-1.5">
                   <label className="font-medium text-foreground">Laptop Compartment</label>
                   <Input
@@ -535,7 +761,7 @@ export function AddProductModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="font-medium text-foreground">Wheels Configuration</label>
                   <select
@@ -548,6 +774,7 @@ export function AddProductModal({
                     ))}
                   </select>
                 </div>
+
                 <div className="space-y-1.5">
                   <label className="font-medium text-foreground">Lock Type</label>
                   <select
@@ -560,19 +787,10 @@ export function AddProductModal({
                     ))}
                   </select>
                 </div>
-                <div className="space-y-1.5">
-                  <label className="font-medium text-foreground">Warranty Period</label>
-                  <Input
-                    placeholder="e.g. 3 Years Warranty"
-                    value={formData.warranty}
-                    onChange={(e) => setFormData({ ...formData, warranty: e.target.value })}
-                    className="h-9 text-xs"
-                  />
-                </div>
               </div>
             </div>
 
-            {/* Section 4: Available Colors */}
+            {/* Section 5: Available Colors */}
             <div className="space-y-2">
               <label className="font-medium text-foreground">Available Color Variants</label>
               <div className="flex flex-wrap items-center gap-2">
@@ -601,7 +819,7 @@ export function AddProductModal({
               </div>
             </div>
 
-            {/* Section 5: Description */}
+            {/* Section 6: Description */}
             <div className="space-y-1.5">
               <label className="font-medium text-foreground">Product Description</label>
               <textarea
@@ -622,9 +840,9 @@ export function AddProductModal({
                 className="size-4 rounded border-border text-primary focus:ring-primary"
               />
               <div className="text-xs">
-                <span className="font-semibold text-foreground">Save as Master Template</span>
+                <span className="font-semibold text-foreground">Save as Master SKU Template</span>
                 <span className="text-muted-foreground block text-[11px]">
-                  Save this SKU configuration to the Master Catalog so typing "{formData.sku || 'SKU'}" auto-fills next time.
+                  Save this bag configuration so entering "{formData.sku || 'SKU'}" auto-fills everything next time.
                 </span>
               </div>
             </label>
@@ -632,7 +850,7 @@ export function AddProductModal({
             {/* Footer Actions */}
             <div className="flex items-center justify-between pt-4 border-t border-border">
               <span className="text-[11px] text-muted-foreground">
-                ⚡ Ready for instant inventory update
+                ⚡ Ready for instant showroom & online store update
               </span>
               <div className="flex items-center gap-2">
                 <Button

@@ -47,16 +47,26 @@ export function SiteFooter() {
             <span className="flex flex-col leading-none">
               <span className="font-serif text-lg font-bold">N Kumar</span>
               <span className="text-[10px] font-medium tracking-widest text-gold uppercase">
-                The Bag Shop
+                The Bag Shop · Nadiad
               </span>
             </span>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-primary-foreground/70 text-pretty">
-            Manufacturer and multibrand bag showroom, bringing you premium
-            luggage and accessories at honest, direct prices.
+            Nadiad's premier bag manufacturer & multibrand showroom at Nexus-1, College Road.
+            In-house handcrafted bags alongside official VIP, Safari, Skybags & Tourister luggage at honest factory prices.
           </p>
           <div className="mt-5 flex gap-2">
-            {[AtSign, Send, MessageCircle].map((Icon, i) => (
+            <a
+              href="https://wa.me/919998233335?text=Hello%20N.Kumar%20The%20Bag%20Shop%20Nadiad"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp Us"
+              className="flex items-center gap-1.5 rounded-lg bg-emerald-600/90 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-500"
+            >
+              <MessageCircle className="size-4" />
+              <span>WhatsApp Chat</span>
+            </a>
+            {[AtSign, Send].map((Icon, i) => (
               <a
                 key={i}
                 href="https://instagram.com"
@@ -91,7 +101,7 @@ export function SiteFooter() {
 
         <div>
           <h4 className="font-serif text-sm font-bold tracking-wide uppercase">
-            Brands
+            Featured Brands
           </h4>
           <ul className="mt-4 flex flex-col gap-2.5">
             {brands.map((b) => (
@@ -109,31 +119,31 @@ export function SiteFooter() {
 
         <div>
           <h4 className="font-serif text-sm font-bold tracking-wide uppercase">
-            Visit Our Store
+            Visit Our Showroom
           </h4>
           <ul className="mt-4 flex flex-col gap-3">
             <li className="flex gap-2.5 text-sm text-primary-foreground/70">
               <MapPin className="size-4 shrink-0 text-gold" />
               <span>
-                42 MG Road, Commercial Street, Bengaluru, Karnataka 560001
+                101, Nadiad Nexus-1, Opposite McDonald's, College Road, Nadiad – 387001 (Gujarat)
               </span>
             </li>
             <li>
               <a
-                href="tel:+919000000000"
+                href="tel:+919998233335"
                 className="flex items-center gap-2.5 text-sm text-primary-foreground/70 transition-colors hover:text-gold"
               >
                 <Phone className="size-4 shrink-0 text-gold" />
-                +91 90000 00000
+                +91 99982 33335
               </a>
             </li>
             <li>
               <a
-                href="mailto:hello@nkumarbags.in"
+                href="mailto:nkumarbags.nadiad@gmail.com"
                 className="flex items-center gap-2.5 text-sm text-primary-foreground/70 transition-colors hover:text-gold"
               >
                 <Mail className="size-4 shrink-0 text-gold" />
-                hello@nkumarbags.in
+                nkumarbags.nadiad@gmail.com
               </a>
             </li>
           </ul>
