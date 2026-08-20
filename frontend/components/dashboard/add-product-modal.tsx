@@ -331,7 +331,7 @@ export function AddProductModal({
           </div>
 
           {/* ── Product Source Switcher ── */}
-          <div className="mt-4 grid grid-cols-2 gap-3 p-1.5 bg-secondary/50 rounded-2xl border border-border">
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 p-1.5 bg-secondary/50 rounded-2xl border border-border">
             <button
               type="button"
               onClick={() => handleSourceChange('in-house')}

@@ -418,8 +418,8 @@ export function MasterCatalogModal({
                     </Button>
                   </div>
 
-                  <div className="rounded-xl border border-border overflow-hidden">
-                    <table className="w-full text-left text-xs">
+                  <div className="rounded-xl border border-border overflow-x-auto">
+                    <table className="w-full min-w-[580px] text-left text-xs">
                       <thead className="bg-secondary/50 border-b border-border text-muted-foreground font-medium">
                         <tr>
                           <th className="py-2.5 px-3">SKU Code</th>
