@@ -167,7 +167,12 @@ export function DashboardHeader() {
             </span>
             <span className="text-[11px] text-emerald-600 font-medium">● Connected</span>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+
+          <div className="py-1">
+            <BranchSwitcher showAllOption={true} className="w-full" />
+          </div>
+
+          <div className="grid grid-cols-3 gap-2">
             <Link
               href="/dashboard"
               onClick={() => setMobileMenuOpen(false)}
@@ -176,11 +181,18 @@ export function DashboardHeader() {
               Dashboard
             </Link>
             <Link
+              href="/pos"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-center gap-1.5 rounded-lg bg-primary/10 border border-primary/20 py-2 text-xs font-bold text-primary"
+            >
+              <CreditCard className="size-3.5" /> POS
+            </Link>
+            <Link
               href="/"
               onClick={() => setMobileMenuOpen(false)}
               className="flex items-center justify-center gap-1.5 rounded-lg border border-border py-2 text-xs font-medium text-foreground hover:bg-muted"
             >
-              <Store className="size-3.5" /> View Store
+              <Store className="size-3.5" /> Store
             </Link>
           </div>
         </div>

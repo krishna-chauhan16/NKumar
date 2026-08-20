@@ -154,35 +154,37 @@ export function PosInvoiceModal({
                 </div>
 
                 {/* Items Table */}
-                <table className="w-full text-left my-3 border-collapse text-[11px]">
-                  <thead>
-                    <tr className="border-b border-neutral-300 bg-neutral-100 text-neutral-700 font-semibold">
-                      <th className="py-2 px-2">#</th>
-                      <th className="py-2 px-2">Item / Bag Description</th>
-                      <th className="py-2 px-2">HSN</th>
-                      <th className="py-2 px-2 text-center">Qty</th>
-                      <th className="py-2 px-2 text-right">MRP</th>
-                      <th className="py-2 px-2 text-right">Rate</th>
-                      <th className="py-2 px-2 text-right">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-neutral-200">
-                    {order.items.map((item, i) => (
-                      <tr key={i} className="text-neutral-800">
-                        <td className="py-2 px-2 font-mono text-[10px]">{i + 1}</td>
-                        <td className="py-2 px-2">
-                          <span className="font-semibold text-neutral-950">{item.product.name}</span>
-                          <span className="block text-[9px] text-neutral-500">SKU: {item.product.sku} | Color: {item.product.color}</span>
-                        </td>
-                        <td className="py-2 px-2 font-mono text-[10px]">{item.product.hsnCode}</td>
-                        <td className="py-2 px-2 text-center font-bold">{item.quantity}</td>
-                        <td className="py-2 px-2 text-right text-neutral-500 line-through text-[10px]">₹{item.product.mrp}</td>
-                        <td className="py-2 px-2 text-right">₹{item.unitPrice}</td>
-                        <td className="py-2 px-2 text-right font-bold text-neutral-950">₹{item.lineTotal}</td>
+                <div className="overflow-x-auto my-3">
+                  <table className="w-full text-left border-collapse text-[11px] min-w-[480px]">
+                    <thead>
+                      <tr className="border-b border-neutral-300 bg-neutral-100 text-neutral-700 font-semibold">
+                        <th className="py-2 px-2">#</th>
+                        <th className="py-2 px-2">Item / Bag Description</th>
+                        <th className="py-2 px-2">HSN</th>
+                        <th className="py-2 px-2 text-center">Qty</th>
+                        <th className="py-2 px-2 text-right">MRP</th>
+                        <th className="py-2 px-2 text-right">Rate</th>
+                        <th className="py-2 px-2 text-right">Total</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-neutral-200">
+                      {order.items.map((item, i) => (
+                        <tr key={i} className="text-neutral-800">
+                          <td className="py-2 px-2 font-mono text-[10px]">{i + 1}</td>
+                          <td className="py-2 px-2">
+                            <span className="font-semibold text-neutral-950">{item.product.name}</span>
+                            <span className="block text-[9px] text-neutral-500">SKU: {item.product.sku} | Color: {item.product.color}</span>
+                          </td>
+                          <td className="py-2 px-2 font-mono text-[10px]">{item.product.hsnCode}</td>
+                          <td className="py-2 px-2 text-center font-bold">{item.quantity}</td>
+                          <td className="py-2 px-2 text-right text-neutral-500 line-through text-[10px]">₹{item.product.mrp}</td>
+                          <td className="py-2 px-2 text-right">₹{item.unitPrice}</td>
+                          <td className="py-2 px-2 text-right font-bold text-neutral-950">₹{item.lineTotal}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
 
                 {/* Totals Calculation */}
                 <div className="flex justify-end pt-2 border-t border-neutral-300">
