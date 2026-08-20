@@ -459,29 +459,30 @@ export default function Dashboard() {
           MODE 2: 🌐 ONLINE WEB STORE SECTION (ONLY ADMIN)
       ════════════════════════════════════════════════════════════════ */}
       {activeMode === 'online' && isSuper && (
-        <div className="space-y-6 animate-in fade-in duration-150">
-          <div className="flex items-center justify-between border-b border-border pb-3">
+        <div className="space-y-5 animate-in fade-in duration-150 font-sans">
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-border pb-3">
             <div>
               <h2 className="text-lg font-bold font-serif text-foreground">
-                Online E-Commerce Management
+                Online E-Commerce & Storefront Management
               </h2>
               <p className="text-xs text-muted-foreground">
-                Manage website catalog, track customer online orders, and fulfillment.
+                Manage your live website catalog, customer orders, and home delivery tracking.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setMasterModalOpen(true)}
-                className="h-9 text-xs font-bold"
+                className="h-9 text-xs font-bold rounded-xl border-border hover:bg-secondary cursor-pointer"
               >
                 <Database className="size-3.5 mr-1" /> Master Catalog
               </Button>
               <Button
                 size="sm"
                 onClick={() => setAddOnlineModalOpen(true)}
-                className="h-9 text-xs bg-blue-600 hover:bg-blue-700 text-white font-bold"
+                className="h-9 text-xs bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-xs cursor-pointer"
               >
                 <Plus className="size-3.5 mr-1" /> Add Online Product
               </Button>
@@ -489,40 +490,140 @@ export default function Dashboard() {
           </div>
 
           {/* Online Metrics */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="rounded-2xl border-2 border-blue-500/20 bg-card p-5 shadow-sm">
-              <span className="text-xs font-bold text-muted-foreground">Online Orders</span>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <div className="rounded-2xl border-2 border-blue-500/20 bg-card p-4 sm:p-5 shadow-sm">
+              <span className="text-xs font-bold text-muted-foreground">Website Orders Received</span>
               <p className="text-2xl font-bold text-blue-600 font-serif mt-2">1,284 Orders</p>
-              <span className="text-xs text-emerald-600 font-bold mt-1 block">● Storefront Active</span>
+              <span className="text-xs text-emerald-600 font-bold mt-1 block">● E-Commerce Store Active</span>
             </div>
-            <div className="rounded-2xl border-2 border-emerald-500/20 bg-card p-5 shadow-sm">
-              <span className="text-xs font-bold text-muted-foreground">Online Revenue</span>
+            <div className="rounded-2xl border-2 border-emerald-500/20 bg-card p-4 sm:p-5 shadow-sm">
+              <span className="text-xs font-bold text-muted-foreground">Online Sales Revenue</span>
               <p className="text-2xl font-bold text-emerald-700 font-serif mt-2">₹4,28,500</p>
-              <span className="text-xs text-muted-foreground mt-1 block">Via Online Gateways & UPI</span>
+              <span className="text-xs text-muted-foreground mt-1 block">Via Razorpay / UPI / NetBanking</span>
             </div>
-            <div className="rounded-2xl border-2 border-purple-500/20 bg-card p-5 shadow-sm">
-              <span className="text-xs font-bold text-muted-foreground">Registered Online Customers</span>
+            <div className="rounded-2xl border-2 border-purple-500/20 bg-card p-4 sm:p-5 shadow-sm">
+              <span className="text-xs font-bold text-muted-foreground">Registered Online Buyers</span>
               <p className="text-2xl font-bold text-purple-700 font-serif mt-2">3,670 Users</p>
-              <span className="text-xs text-muted-foreground mt-1 block">Across Gujarat & India</span>
+              <span className="text-xs text-muted-foreground mt-1 block">Gujarat & Nationwide Delivery</span>
             </div>
           </div>
 
-          {/* Quick link to live store */}
-          <div className="rounded-2xl border border-blue-500/30 bg-blue-500/5 p-4 flex items-center justify-between">
+          {/* Quick link to live customer storefront */}
+          <div className="rounded-2xl border border-blue-500/30 bg-blue-500/5 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
             <div className="flex items-center gap-3">
-              <Globe className="size-6 text-blue-600" />
+              <Globe className="size-6 text-blue-600 shrink-0" />
               <div>
-                <p className="font-bold text-foreground text-xs">Live Customer Storefront</p>
-                <p className="text-[11px] text-muted-foreground">Buyers browse and purchase published bags online.</p>
+                <p className="font-bold text-foreground text-xs">Customer Facing Storefront</p>
+                <p className="text-[11px] text-muted-foreground">Live URL where buyers view products, add to cart, and place orders.</p>
               </div>
             </div>
             <Link
               href="/"
               target="_blank"
-              className="inline-flex items-center gap-1 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl"
+              className="inline-flex items-center gap-1.5 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl shadow-xs self-stretch sm:self-auto justify-center"
             >
-              View Live Storefront →
+              Open Live Storefront →
             </Link>
+          </div>
+
+          {/* ── Online Catalog Table ── */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="font-serif font-bold text-foreground text-base">
+                Published Online Products (E-Commerce Catalog)
+              </h3>
+            </div>
+
+            <div className="rounded-2xl border-2 border-border bg-card overflow-hidden shadow-sm">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse min-w-[620px]">
+                  <thead>
+                    <tr className="border-b-2 border-border bg-secondary/50 text-foreground font-bold text-xs">
+                      <th className="py-3 px-3.5">Product & SKU</th>
+                      <th className="py-3 px-3">Category</th>
+                      <th className="py-3 px-3 text-right">Selling Price</th>
+                      <th className="py-3 px-3 text-center">Web Stock</th>
+                      <th className="py-3 px-3 text-center">Storefront Status</th>
+                      <th className="py-3 px-3.5 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/80">
+                    {[
+                      {
+                        sku: 'NK-TR-55',
+                        name: 'AeroLite 55cm Cabin Spinner Trolley',
+                        category: 'Travel Bags & Trolleys',
+                        price: 3499,
+                        mrp: 4999,
+                        stock: 24,
+                        image: 'https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?auto=format&fit=crop&w=400&q=80',
+                      },
+                      {
+                        sku: 'NK-BP-URBAN',
+                        name: 'UrbanTech 15.6" Anti-Theft Laptop Backpack',
+                        category: 'Laptop Backpacks',
+                        price: 1799,
+                        mrp: 2499,
+                        stock: 45,
+                        image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=400&q=80',
+                      },
+                      {
+                        sku: 'NK-OF-01',
+                        name: 'Presidential Leatherette Messenger Briefcase',
+                        category: 'Office & Briefcase',
+                        price: 2199,
+                        mrp: 2799,
+                        stock: 15,
+                        image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=400&q=80',
+                      },
+                    ].map((p, idx) => (
+                      <tr key={idx} className="hover:bg-secondary/30 transition-colors">
+                        <td className="py-3 px-3.5">
+                          <div className="flex items-center gap-3">
+                            <img
+                              src={p.image}
+                              alt={p.name}
+                              className="size-10 rounded-xl object-cover border border-border shrink-0"
+                            />
+                            <div>
+                              <p className="font-bold text-foreground truncate max-w-[220px]">{p.name}</p>
+                              <span className="font-mono text-[10px] font-bold text-blue-600 bg-blue-500/10 px-1.5 py-0.2 rounded">
+                                {p.sku}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 text-muted-foreground">{p.category}</td>
+                        <td className="py-3 px-3 text-right font-bold text-foreground text-sm font-serif">
+                          ₹{p.price.toLocaleString('en-IN')}
+                        </td>
+                        <td className="py-3 px-3 text-center">
+                          <span className="font-bold text-emerald-700 bg-emerald-500/10 px-2 py-0.5 rounded-full text-[11px]">
+                            {p.stock} units
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 text-center">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/15 text-blue-700 border border-blue-500/30 px-2.5 py-0.5 text-[10px] font-bold">
+                            <Globe className="size-3 text-blue-600" />
+                            Live on Store
+                          </span>
+                        </td>
+                        <td className="py-3 px-3.5 text-right">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => toast.info(`"${p.name}" updated`)}
+                            className="h-8 px-2.5 text-xs font-semibold rounded-lg hover:bg-secondary cursor-pointer"
+                          >
+                            Edit Item
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       )}

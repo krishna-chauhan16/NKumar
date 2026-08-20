@@ -282,8 +282,8 @@ export function MasterCatalogModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-      <div className="relative w-full max-w-5xl rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl my-auto animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-2 sm:p-4 overflow-y-auto">
+      <div className="relative w-full max-w-5xl rounded-2xl border border-border bg-card p-3.5 sm:p-6 shadow-2xl my-auto animate-in fade-in zoom-in-95 duration-150 max-h-[94vh] flex flex-col">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-border gap-3 shrink-0">
           <div className="flex items-center gap-3">
@@ -970,7 +970,7 @@ export function MasterCatalogModal({
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1.5">
                       <label className="font-medium text-foreground">HSN Code</label>
                       <Input
@@ -1161,7 +1161,7 @@ export function MasterCatalogModal({
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1.5">
                       <label className="font-medium text-foreground">Material Group</label>
                       <select
@@ -1356,7 +1356,7 @@ export function MasterCatalogModal({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="space-y-1.5">
                       <label className="font-medium text-foreground">Supplier Type</label>
                       <select
@@ -1459,9 +1459,9 @@ export function MasterCatalogModal({
         </div>
 
         {/* Modal Bottom Footer */}
-        <div className="pt-3 border-t border-border flex items-center justify-between text-[11px] text-muted-foreground shrink-0">
+        <div className="pt-3 border-t border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-muted-foreground shrink-0">
           <span>⚡ Changes are synced instantly with the Add Product and Catalog modules.</span>
-          <Button variant="outline" size="xs" onClick={onClose}>
+          <Button variant="outline" size="xs" onClick={onClose} className="self-end sm:self-auto">
             Close Master Center
           </Button>
         </div>
