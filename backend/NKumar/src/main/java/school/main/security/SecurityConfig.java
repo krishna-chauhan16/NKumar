@@ -71,7 +71,8 @@ public class SecurityConfig {
         .requestMatchers(
                 "/user/signup",
                 "/user/login",
-                "/user/forgot-password/**")
+                "/user/forgot-password/**",
+                "/api/pos/**")
         .permitAll()
         .anyRequest().authenticated())
 

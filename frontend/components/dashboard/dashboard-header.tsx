@@ -6,6 +6,7 @@ import { useState } from 'react'
 import {
   Bell,
   CheckCircle2,
+  CreditCard,
   ExternalLink,
   LogOut,
   Menu,
@@ -20,6 +21,7 @@ import { toast } from 'sonner'
 import { logoutActiveUser } from '@/lib/auth-store'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { BranchSwitcher } from '@/components/pos/branch-switcher'
 
 export function DashboardHeader() {
   const router = useRouter()
@@ -76,6 +78,13 @@ export function DashboardHeader() {
               Overview
             </Link>
             <Link
+              href="/pos"
+              className="flex items-center gap-1.5 rounded-lg bg-primary/10 border border-primary/20 px-3 py-1.5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+            >
+              <CreditCard className="size-3.5" />
+              POS Counter
+            </Link>
+            <Link
               href="/"
               target="_blank"
               className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
@@ -87,14 +96,9 @@ export function DashboardHeader() {
           </nav>
         </div>
 
-        {/* Center: Quick Search (Desktop) */}
-        <div className="relative hidden lg:block max-w-xs flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="search"
-            placeholder="Search orders, SKUs, inventory..."
-            className="h-8.5 w-full rounded-full border-border bg-secondary/50 pl-8 text-xs focus:bg-background"
-          />
+        {/* Center: Branch Switcher & Quick Search (Desktop) */}
+        <div className="hidden lg:flex items-center gap-2 max-w-md flex-1">
+          <BranchSwitcher showAllOption={true} />
         </div>
 
         {/* Right: Status & Actions */}

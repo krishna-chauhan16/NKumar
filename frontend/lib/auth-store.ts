@@ -14,6 +14,8 @@ export type AuthUser = {
   rewardPoints?: number
   membershipTier?: 'Silver' | 'Gold' | 'Platinum'
   city?: string
+  assignedBranchId?: string // 'B1' (Nexus-1), 'B2' (Station Rd), or undefined for Super Admin
+  isBranchStaff?: boolean
 }
 
 export type BuyerOrder = {
@@ -67,14 +69,53 @@ export type CustomBagInquiry = {
 // ── Default Test Users ──
 export const DEMO_ADMIN: AuthUser = {
   id: 'usr-admin-1',
-  firstname: 'Admin',
-  lastname: 'Nadiad',
-  name: 'N. Kumar Admin',
+  firstname: 'Super',
+  lastname: 'Admin',
+  name: 'N. Kumar Master Admin',
   username: 'admin@nkumar.com',
   email: 'admin@nkumar.com',
   mobile: '+91 99982 33335',
   role: 'admin',
   city: 'Nadiad',
+  assignedBranchId: undefined, // undefined = Master Admin (Access to ALL branches & revenues)
+}
+
+export const DEMO_STAFF_B1: AuthUser = {
+  id: 'usr-staff-b1',
+  firstname: 'Rajeshbhai',
+  lastname: 'Patel',
+  name: 'Rajeshbhai Patel (Nexus-1)',
+  username: 'nexus1@nkumarbags.com',
+  email: 'nexus1@nkumarbags.com',
+  mobile: '+91 98250 99887',
+  role: 'admin',
+  city: 'Nadiad',
+  assignedBranchId: 'B1', // Strictly restricted to Branch 1 (Nexus-1 Showroom)
+  isBranchStaff: true,
+}
+
+export const DEMO_STAFF_B2: AuthUser = {
+  id: 'usr-staff-b2',
+  firstname: 'Kiritbhai',
+  lastname: 'Chauhan',
+  name: 'Kiritbhai Chauhan (Station Rd)',
+  username: 'station@nkumarbags.com',
+  email: 'station@nkumarbags.com',
+  mobile: '+91 98250 99888',
+  role: 'admin',
+  city: 'Nadiad',
+  assignedBranchId: 'B2', // Strictly restricted to Branch 2 (Station Rd Outlet)
+  isBranchStaff: true,
+}
+
+export function isMasterAdmin(user: AuthUser | null): boolean {
+  if (!user) return true // Default view for development
+  return user.role === 'admin' && !user.assignedBranchId
+}
+
+export function getUserBranch(user: AuthUser | null): string | null {
+  if (!user) return null
+  return user.assignedBranchId || null
 }
 
 export const DEMO_BUYER: AuthUser = {

@@ -1,488 +1,562 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   AlertTriangle,
   ArrowDownRight,
+  ArrowRightLeft,
   ArrowUpRight,
+  Barcode,
+  Building2,
   Check,
   CheckCircle2,
   Clock,
+  CreditCard,
+  Database,
   Download,
+  Eye,
+  FileText,
+  Globe,
   IndianRupee,
+  Lock,
   Package,
   PackageCheck,
   Plus,
+  Printer,
+  Receipt,
   RefreshCcw,
+  Search,
   ShoppingBag,
   ShoppingCart,
+  Sparkles,
+  Store,
   TrendingDown,
   TrendingUp,
   Users,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { AddProductModal, type BagProductInput } from '@/components/dashboard/add-product-modal'
+import { Input } from '@/components/ui/input'
+import { AddProductModal } from '@/components/dashboard/add-product-modal'
 import { MasterCatalogModal } from '@/components/dashboard/master-catalog-modal'
-import { Database } from 'lucide-react'
+import { BranchStockManager } from '@/components/pos/branch-stock-manager'
+import { PosTerminal } from '@/components/pos/pos-terminal'
+import { PosInvoiceModal } from '@/components/pos/pos-invoice-modal'
+import { BarcodeLabelsModal } from '@/components/pos/barcode-labels-modal'
+import { StockTransferModal } from '@/components/pos/stock-transfer-modal'
+import { AddOfflineProductModal } from '@/components/pos/add-offline-product-modal'
+import { ManageBranchesModal } from '@/components/pos/manage-branches-modal'
+import { PosOrder, getPosOrders, getActiveBranch, getBranchDetails, BRANCHES } from '@/lib/pos-store'
+import { getActiveUser, isMasterAdmin, getUserBranch } from '@/lib/auth-store'
+import Link from 'next/link'
 
 export default function Dashboard() {
-  const [dateRange, setDateRange] = useState('Aug 2026')
-  const [addModalOpen, setAddModalOpen] = useState(false)
+  // Top-Level Mode: 'offline' vs 'online'
+  const [activeMode, setActiveMode] = useState<'offline' | 'online'>('offline')
+
+  // Offline sub-tabs
+  const [offlineTab, setOfflineTab] = useState<'pos' | 'stocks' | 'invoices'>('pos')
+
+  // Modals
+  const [addOnlineModalOpen, setAddOnlineModalOpen] = useState(false)
+  const [addOfflineModalOpen, setAddOfflineModalOpen] = useState(false)
   const [masterModalOpen, setMasterModalOpen] = useState(false)
+  const [barcodeModalOpen, setBarcodeModalOpen] = useState(false)
+  const [transferModalOpen, setTransferModalOpen] = useState(false)
+  const [manageBranchesModalOpen, setManageBranchesModalOpen] = useState(false)
+
+  // Auth User & Branch Isolation
+  const [userAssignedBranch, setUserAssignedBranch] = useState<string | null>(null)
+  const [isSuper, setIsSuper] = useState<boolean>(true)
+
+  // POS Orders
+  const [posOrders, setPosOrders] = useState<PosOrder[]>([])
+  const [selectedInvoice, setSelectedInvoice] = useState<PosOrder | null>(null)
+  const [invoiceModalOpen, setInvoiceModalOpen] = useState(false)
+  const [invoiceSearch, setInvoiceSearch] = useState('')
+
+  const reloadOrders = () => {
+    const allOrders = getPosOrders()
+    const user = getActiveUser()
+    const assigned = getUserBranch(user)
+    const superAdmin = isMasterAdmin(user)
+
+    setUserAssignedBranch(assigned)
+    setIsSuper(superAdmin)
+
+    if (assigned && !superAdmin) {
+      // Strictly filter to assigned branch only
+      setPosOrders(allOrders.filter((o) => o.branchId === assigned))
+    } else {
+      setPosOrders(allOrders)
+    }
+  }
+
+  useEffect(() => {
+    reloadOrders()
+    window.addEventListener('nkumar_pos_orders_updated', reloadOrders)
+    window.addEventListener('auth_state_changed', reloadOrders)
+    return () => {
+      window.removeEventListener('nkumar_pos_orders_updated', reloadOrders)
+      window.removeEventListener('auth_state_changed', reloadOrders)
+    }
+  }, [])
+
+  const filteredInvoices = posOrders.filter(
+    (o) =>
+      o.invoiceNumber.toLowerCase().includes(invoiceSearch.toLowerCase()) ||
+      o.customer.name.toLowerCase().includes(invoiceSearch.toLowerCase()) ||
+      o.customer.phone.includes(invoiceSearch)
+  )
+
+  const totalPosRevenue = posOrders.reduce((sum, o) => sum + o.grandTotal, 0)
+  const currentBranchObj = getBranchDetails(userAssignedBranch || 'B1')
 
   return (
-    <div className="space-y-6">
-      {/* ── Page Header / Welcome ── */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-6 font-sans">
+      {/* ── 1. TOP MAIN 2-MODE SWITCHER (Offline Shop vs Online Website) ── */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-2xl border-2 border-border bg-card p-4 shadow-sm">
         <div>
-          <h1 className="font-serif text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Store Overview
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Real-time analytics, inventory levels, and order operations.
+          <div className="flex items-center gap-2">
+            <h1 className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+              N. Kumar - The Bag Shop
+            </h1>
+            <span className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${isSuper ? 'bg-primary/10 border-primary/20 text-primary' : 'bg-secondary border-border text-foreground'}`}>
+              {isSuper ? '👑 Master Admin (All Branches)' : `📍 ${currentBranchObj.name}`}
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            {isSuper
+              ? 'Master Admin: You have full access to consolidate revenues and manage all branch locations.'
+              : `Logged in as store staff for ${currentBranchObj.name}. Revenue and inventory are isolated to your branch.`}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setMasterModalOpen(true)}
-            className="h-9 gap-1.5 text-xs border-primary/30 text-primary hover:bg-primary/10 cursor-pointer font-medium"
-          >
-            <Database className="size-3.5" />
-            Master Management Center
-          </Button>
-          <Button variant="outline" size="sm" className="h-9 gap-1.5 text-xs">
-            <Download className="size-3.5" />
-            Export Inventory
-          </Button>
-          <Button
-            size="sm"
-            onClick={() => setAddModalOpen(true)}
-            className="h-9 gap-1.5 text-xs bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer shadow-xs"
-          >
-            <Plus className="size-3.5" />
-            Add Product
-          </Button>
-        </div>
+
+        {/* 2-Mode Switcher */}
+        {isSuper ? (
+          <div className="flex items-center gap-1.5 rounded-xl border-2 border-primary/20 bg-secondary/60 p-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveMode('offline')}
+              className={`
+                flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all cursor-pointer shadow-xs
+                ${
+                  activeMode === 'offline'
+                    ? 'bg-primary text-primary-foreground shadow-sm scale-102'
+                    : 'text-muted-foreground hover:text-foreground'
+                }
+              `}
+            >
+              <Store className="size-4" />
+              <span>1. Offline Stores & POS</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveMode('online')}
+              className={`
+                flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all cursor-pointer shadow-xs
+                ${
+                  activeMode === 'online'
+                    ? 'bg-blue-600 text-white shadow-sm scale-102'
+                    : 'text-muted-foreground hover:text-foreground'
+                }
+              `}
+            >
+              <Globe className="size-4" />
+              <span>2. Online Web Store</span>
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-1.5 rounded-xl border border-border bg-secondary/40 px-3 py-1.5 text-xs font-semibold text-muted-foreground">
+            <Lock className="size-3.5 text-primary" />
+            <span>Branch Counter Mode</span>
+          </div>
+        )}
       </div>
 
-      {/* Add Product Modal */}
-      <AddProductModal
-        open={addModalOpen}
-        onClose={() => setAddModalOpen(false)}
-      />
+      {/* ════════════════════════════════════════════════════════════════
+          MODE 1: 🏬 OFFLINE SHOWROOM & POS SECTION
+      ════════════════════════════════════════════════════════════════ */}
+      {activeMode === 'offline' && (
+        <div className="space-y-5 animate-in fade-in duration-150">
+          {/* Staff Quick Action Cards */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {/* Card 1: Billing */}
+            <div
+              onClick={() => setOfflineTab('pos')}
+              className={`
+                group relative flex flex-col justify-between rounded-2xl border-2 p-4 shadow-sm transition-all cursor-pointer
+                ${
+                  offlineTab === 'pos'
+                    ? 'border-primary bg-primary/10 scale-102 shadow-md'
+                    : 'border-border bg-card hover:border-primary/50'
+                }
+              `}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold shadow-xs">
+                  <CreditCard className="size-5" />
+                </span>
+                <span className="text-[10px] font-bold text-primary bg-primary/15 px-2 py-0.5 rounded-full">
+                  Counter
+                </span>
+              </div>
+              <div>
+                <h3 className="font-bold text-foreground text-sm">POS Billing Counter</h3>
+                <p className="text-[11px] text-muted-foreground mt-0.5">Quick barcode billing for walk-in buyers</p>
+              </div>
+            </div>
 
-      {/* Master Management Center Modal */}
+            {/* Card 2: Shop Inventory */}
+            <div
+              onClick={() => setOfflineTab('stocks')}
+              className={`
+                group relative flex flex-col justify-between rounded-2xl border-2 p-4 shadow-sm transition-all cursor-pointer
+                ${
+                  offlineTab === 'stocks'
+                    ? 'border-emerald-600 bg-emerald-500/10 scale-102 shadow-md'
+                    : 'border-border bg-card hover:border-emerald-500/50'
+                }
+              `}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-emerald-600 text-white font-bold shadow-xs">
+                  <Store className="size-5" />
+                </span>
+                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-500/15 px-2 py-0.5 rounded-full">
+                  Stock
+                </span>
+              </div>
+              <div>
+                <h3 className="font-bold text-foreground text-sm">Shop Inventory</h3>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  {isSuper ? 'View quantities across all branches' : `In-stock bags at ${currentBranchObj.code}`}
+                </p>
+              </div>
+            </div>
+
+            {/* Card 3: Print Barcodes */}
+            <div
+              onClick={() => setBarcodeModalOpen(true)}
+              className="group relative flex flex-col justify-between rounded-2xl border-2 border-border bg-card p-4 shadow-sm hover:border-gold hover:scale-102 transition-all cursor-pointer"
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-gold text-white font-bold shadow-xs">
+                  <Barcode className="size-5" />
+                </span>
+                <span className="text-[10px] font-bold text-gold-foreground bg-gold/15 px-2 py-0.5 rounded-full">
+                  Stickers
+                </span>
+              </div>
+              <div>
+                <h3 className="font-bold text-foreground text-sm">Print Barcode Labels</h3>
+                <p className="text-[11px] text-muted-foreground mt-0.5">Print barcode tags for bag hangtags</p>
+              </div>
+            </div>
+
+            {/* Card 4: Transfer Bags (Admin Only) or Sales Report */}
+            {isSuper ? (
+              <div
+                onClick={() => setTransferModalOpen(true)}
+                className="group relative flex flex-col justify-between rounded-2xl border-2 border-border bg-card p-4 shadow-sm hover:border-purple-600 hover:scale-102 transition-all cursor-pointer"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-purple-600 text-white font-bold shadow-xs">
+                    <ArrowRightLeft className="size-5" />
+                  </span>
+                  <span className="text-[10px] font-bold text-purple-700 bg-purple-500/15 px-2 py-0.5 rounded-full">
+                    Admin
+                  </span>
+                </div>
+                <div>
+                  <h3 className="font-bold text-foreground text-sm">Stock Transfer</h3>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">Move bags between Branch 1 and Branch 2</p>
+                </div>
+              </div>
+            ) : (
+              <div
+                onClick={() => setOfflineTab('invoices')}
+                className="group relative flex flex-col justify-between rounded-2xl border-2 border-border bg-card p-4 shadow-sm hover:border-primary/50 transition-all cursor-pointer"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-blue-600 text-white font-bold shadow-xs">
+                    <Receipt className="size-5" />
+                  </span>
+                  <span className="text-[10px] font-bold text-blue-700 bg-blue-500/15 px-2 py-0.5 rounded-full">
+                    Bills
+                  </span>
+                </div>
+                <div>
+                  <h3 className="font-bold text-foreground text-sm">Branch Sales Bills</h3>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">{posOrders.length} invoices recorded</p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Sub-Navigation Tabs for Offline Shop */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-border pb-1">
+            <div className="flex items-center gap-2 overflow-x-auto scrollbar-none">
+              <button
+                type="button"
+                onClick={() => setOfflineTab('pos')}
+                className={`
+                  rounded-xl px-4 py-2.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap
+                  ${offlineTab === 'pos' ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground hover:bg-secondary'}
+                `}
+              >
+                ⚡ 1. POS Billing Terminal
+              </button>
+              <button
+                type="button"
+                onClick={() => setOfflineTab('stocks')}
+                className={`
+                  rounded-xl px-4 py-2.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap
+                  ${offlineTab === 'stocks' ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground hover:bg-secondary'}
+                `}
+              >
+                📦 2. Shop Inventory
+              </button>
+              <button
+                type="button"
+                onClick={() => setOfflineTab('invoices')}
+                className={`
+                  rounded-xl px-4 py-2.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap
+                  ${offlineTab === 'invoices' ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground hover:bg-secondary'}
+                `}
+              >
+                📜 3. Sales Invoices ({posOrders.length})
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {isSuper && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setManageBranchesModalOpen(true)}
+                  className="h-9.5 gap-1.5 text-xs font-bold rounded-xl border-border hover:bg-secondary cursor-pointer"
+                >
+                  <Building2 className="size-3.5 text-primary" />
+                  Manage Branches
+                </Button>
+              )}
+              <Button
+                size="sm"
+                onClick={() => setAddOfflineModalOpen(true)}
+                className="h-9.5 gap-1.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs cursor-pointer"
+              >
+                <Plus className="size-3.5" />
+                Add Offline Bag
+              </Button>
+            </div>
+          </div>
+
+          {/* Offline Sub-Screens */}
+          {offlineTab === 'pos' && <PosTerminal />}
+          {offlineTab === 'stocks' && <BranchStockManager />}
+          {offlineTab === 'invoices' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="relative flex-1 max-w-md">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    type="text"
+                    placeholder="Search by invoice number, customer name, or phone..."
+                    value={invoiceSearch}
+                    onChange={(e) => setInvoiceSearch(e.target.value)}
+                    className="h-10 pl-10 text-xs font-medium"
+                  />
+                </div>
+                <Button
+                  onClick={() => setOfflineTab('pos')}
+                  size="sm"
+                  className="h-10 gap-1.5 bg-primary text-primary-foreground font-bold rounded-xl"
+                >
+                  <Plus className="size-4" /> Create New Bill
+                </Button>
+              </div>
+
+              <div className="rounded-2xl border-2 border-border bg-card overflow-hidden shadow-sm">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="border-b-2 border-border bg-secondary/50 text-foreground font-bold text-xs">
+                        <th className="py-3.5 px-3.5">Invoice #</th>
+                        <th className="py-3.5 px-3">Date & Time</th>
+                        {isSuper && <th className="py-3.5 px-3">Store Location</th>}
+                        <th className="py-3.5 px-3">Customer Details</th>
+                        <th className="py-3.5 px-3">Payment Mode</th>
+                        <th className="py-3.5 px-3 text-right">Total Amount</th>
+                        <th className="py-3.5 px-3.5 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/80">
+                      {filteredInvoices.length === 0 ? (
+                        <tr>
+                          <td colSpan={isSuper ? 7 : 6} className="py-8 text-center text-muted-foreground text-xs font-semibold">
+                            No offline invoices recorded for this location yet. Start billing from the POS Counter tab!
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredInvoices.map((inv) => (
+                          <tr key={inv.id} className="hover:bg-secondary/30 transition-colors">
+                            <td className="py-3.5 px-3.5 font-mono font-bold text-primary text-sm">
+                              {inv.invoiceNumber}
+                            </td>
+                            <td className="py-3.5 px-3 text-muted-foreground">
+                              {new Date(inv.createdAt).toLocaleString('en-IN', {
+                                dateStyle: 'short',
+                                timeStyle: 'short',
+                              })}
+                            </td>
+                            {isSuper && (
+                              <td className="py-3.5 px-3">
+                                <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-bold text-foreground">
+                                  {inv.branchName.includes('Nexus-1') ? 'Nexus-1 Showroom' : 'Station Rd Outlet'}
+                                </span>
+                              </td>
+                            )}
+                            <td className="py-3.5 px-3">
+                              <p className="font-bold text-foreground">{inv.customer.name}</p>
+                              <p className="text-[11px] text-muted-foreground">{inv.customer.phone}</p>
+                            </td>
+                            <td className="py-3.5 px-3">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 text-emerald-800 px-2.5 py-1 text-[11px] font-bold">
+                                ● {inv.paymentMode}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-3 text-right font-bold text-foreground text-sm font-serif">
+                              ₹{inv.grandTotal.toLocaleString('en-IN')}
+                            </td>
+                            <td className="py-3.5 px-3.5 text-right">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  setSelectedInvoice(inv)
+                                  setInvoiceModalOpen(true)
+                                }}
+                                className="h-8 px-3 text-xs font-bold gap-1 rounded-lg border-border hover:bg-secondary cursor-pointer"
+                              >
+                                <Printer className="size-3.5" />
+                                Print Invoice
+                              </Button>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ════════════════════════════════════════════════════════════════
+          MODE 2: 🌐 ONLINE WEB STORE SECTION (ONLY ADMIN)
+      ════════════════════════════════════════════════════════════════ */}
+      {activeMode === 'online' && isSuper && (
+        <div className="space-y-6 animate-in fade-in duration-150">
+          <div className="flex items-center justify-between border-b border-border pb-3">
+            <div>
+              <h2 className="text-lg font-bold font-serif text-foreground">
+                Online E-Commerce Management
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Manage website catalog, track customer online orders, and fulfillment.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setMasterModalOpen(true)}
+                className="h-9 text-xs font-bold"
+              >
+                <Database className="size-3.5 mr-1" /> Master Catalog
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => setAddOnlineModalOpen(true)}
+                className="h-9 text-xs bg-blue-600 hover:bg-blue-700 text-white font-bold"
+              >
+                <Plus className="size-3.5 mr-1" /> Add Online Product
+              </Button>
+            </div>
+          </div>
+
+          {/* Online Metrics */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="rounded-2xl border-2 border-blue-500/20 bg-card p-5 shadow-sm">
+              <span className="text-xs font-bold text-muted-foreground">Online Orders</span>
+              <p className="text-2xl font-bold text-blue-600 font-serif mt-2">1,284 Orders</p>
+              <span className="text-xs text-emerald-600 font-bold mt-1 block">● Storefront Active</span>
+            </div>
+            <div className="rounded-2xl border-2 border-emerald-500/20 bg-card p-5 shadow-sm">
+              <span className="text-xs font-bold text-muted-foreground">Online Revenue</span>
+              <p className="text-2xl font-bold text-emerald-700 font-serif mt-2">₹4,28,500</p>
+              <span className="text-xs text-muted-foreground mt-1 block">Via Online Gateways & UPI</span>
+            </div>
+            <div className="rounded-2xl border-2 border-purple-500/20 bg-card p-5 shadow-sm">
+              <span className="text-xs font-bold text-muted-foreground">Registered Online Customers</span>
+              <p className="text-2xl font-bold text-purple-700 font-serif mt-2">3,670 Users</p>
+              <span className="text-xs text-muted-foreground mt-1 block">Across Gujarat & India</span>
+            </div>
+          </div>
+
+          {/* Quick link to live store */}
+          <div className="rounded-2xl border border-blue-500/30 bg-blue-500/5 p-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Globe className="size-6 text-blue-600" />
+              <div>
+                <p className="font-bold text-foreground text-xs">Live Customer Storefront</p>
+                <p className="text-[11px] text-muted-foreground">Buyers browse and purchase published bags online.</p>
+              </div>
+            </div>
+            <Link
+              href="/"
+              target="_blank"
+              className="inline-flex items-center gap-1 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl"
+            >
+              View Live Storefront →
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {/* ── MODALS ── */}
+      <AddOfflineProductModal
+        open={addOfflineModalOpen}
+        onClose={() => setAddOfflineModalOpen(false)}
+      />
+      <AddProductModal
+        open={addOnlineModalOpen}
+        onClose={() => setAddOnlineModalOpen(false)}
+      />
       <MasterCatalogModal
         open={masterModalOpen}
         onClose={() => setMasterModalOpen(false)}
         onSelectMaster={() => {
           setMasterModalOpen(false)
-          setAddModalOpen(true)
+          setAddOnlineModalOpen(true)
         }}
       />
-
-      {/* ── Metric Stats Cards ── */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          {
-            icon: IndianRupee,
-            color: 'text-gold',
-            bg: 'bg-gold/10',
-            label: 'Total Revenue',
-            value: '₹4,28,500',
-            sub: '+12.4% vs last month',
-            up: true,
-          },
-          {
-            icon: ShoppingCart,
-            color: 'text-emerald-600',
-            bg: 'bg-emerald-500/10',
-            label: 'Total Orders',
-            value: '1,284',
-            sub: '+8.1% vs last month',
-            up: true,
-          },
-          {
-            icon: Users,
-            color: 'text-amber-600',
-            bg: 'bg-amber-500/10',
-            label: 'Active Customers',
-            value: '3,670',
-            sub: '+5.3% new signups',
-            up: true,
-          },
-          {
-            icon: RefreshCcw,
-            color: 'text-destructive',
-            bg: 'bg-destructive/10',
-            label: 'Return Requests',
-            value: '38',
-            sub: '+2 from last week',
-            up: false,
-          },
-        ].map((s) => {
-          const Icon = s.icon
-          return (
-            <div
-              key={s.label}
-              className="rounded-2xl border border-border bg-card p-5 shadow-2xs transition-shadow hover:shadow-sm"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted-foreground">
-                  {s.label}
-                </span>
-                <div className={`flex size-9 items-center justify-center rounded-xl ${s.bg} ${s.color}`}>
-                  <Icon className="size-4.5" />
-                </div>
-              </div>
-              <div className="mt-3 text-2xl font-bold tracking-tight text-foreground font-serif">
-                {s.value}
-              </div>
-              <div className="mt-2 flex items-center gap-1.5 text-xs">
-                {s.up ? (
-                  <span className="flex items-center font-medium text-emerald-600">
-                    <ArrowUpRight className="size-3.5" /> {s.sub}
-                  </span>
-                ) : (
-                  <span className="flex items-center font-medium text-destructive">
-                    <ArrowDownRight className="size-3.5" /> {s.sub}
-                  </span>
-                )}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-
-      {/* ── Sales Chart + Top Selling Products ── */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Sales Chart Bar Visual */}
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs lg:col-span-2">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="text-base font-semibold text-foreground">
-                Revenue & Sales Performance
-              </h2>
-              <p className="text-xs text-muted-foreground">Monthly gross sales overview (2026)</p>
-            </div>
-            <span className="rounded-lg bg-secondary px-2.5 py-1 text-xs font-medium text-primary">
-              {dateRange}
-            </span>
-          </div>
-
-          {/* Bar chart visualization */}
-          <div className="flex items-end gap-3 sm:gap-6 h-48 pt-4 pb-2">
-            {[
-              { month: 'Feb', pct: 45, val: '₹2.1L' },
-              { month: 'Mar', pct: 60, val: '₹2.8L' },
-              { month: 'Apr', pct: 50, val: '₹2.4L' },
-              { month: 'May', pct: 72, val: '₹3.4L' },
-              { month: 'Jun', pct: 55, val: '₹2.6L' },
-              { month: 'Jul', pct: 80, val: '₹3.8L' },
-              { month: 'Aug', pct: 95, val: '₹4.3L', active: true },
-            ].map((b) => (
-              <div
-                key={b.month}
-                className="flex flex-1 flex-col items-center justify-end h-full gap-2 group"
-              >
-                <div className="text-[10px] font-semibold text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
-                  {b.val}
-                </div>
-                <div
-                  style={{ height: `${b.pct}%` }}
-                  className={`w-full max-w-[42px] rounded-t-lg transition-all ${
-                    b.active
-                      ? 'bg-primary shadow-sm'
-                      : 'bg-primary/20 hover:bg-primary/35'
-                  }`}
-                />
-                <span className={`text-xs font-medium ${b.active ? 'text-foreground font-bold' : 'text-muted-foreground'}`}>
-                  {b.month}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Top Selling Products */}
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-semibold text-foreground">
-              Top Products
-            </h2>
-            <span className="text-xs font-medium text-accent hover:underline cursor-pointer">
-              View All
-            </span>
-          </div>
-          <div className="space-y-3.5">
-            {[
-              {
-                emoji: '👜',
-                name: 'Leather Tote',
-                cat: 'Handbags',
-                price: '₹3,499',
-                sold: '284 sold',
-              },
-              {
-                emoji: '🎒',
-                name: 'Canvas Backpack',
-                cat: 'Backpacks',
-                price: '₹1,999',
-                sold: '210 sold',
-              },
-              {
-                emoji: '👝',
-                name: 'Mini Sling',
-                cat: 'Sling Bags',
-                price: '₹999',
-                sold: '178 sold',
-              },
-              {
-                emoji: '💼',
-                name: 'Office Briefcase',
-                cat: 'Formal',
-                price: '₹4,799',
-                sold: '96 sold',
-              },
-            ].map((p) => (
-              <div
-                key={p.name}
-                className="flex items-center justify-between gap-3 rounded-xl border border-border/50 bg-secondary/30 p-2.5 transition-colors hover:bg-secondary/60"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="flex size-10 items-center justify-center rounded-lg bg-card text-lg shadow-2xs border border-border/60">
-                    {p.emoji}
-                  </div>
-                  <div>
-                    <div className="text-xs font-semibold text-foreground">
-                      {p.name}
-                    </div>
-                    <div className="text-[11px] text-muted-foreground">
-                      {p.cat}
-                    </div>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className="text-xs font-bold text-foreground">
-                    {p.price}
-                  </div>
-                  <div className="text-[10px] text-muted-foreground">
-                    {p.sold}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* ── Recent Orders Table ── */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h2 className="text-base font-semibold text-foreground">
-              Recent Orders
-            </h2>
-            <p className="text-xs text-muted-foreground">Direct customer bookings and shipments</p>
-          </div>
-          <Button variant="ghost" size="sm" className="text-xs text-accent">
-            View All Orders
-          </Button>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-border text-muted-foreground">
-                <th className="py-3 px-2 font-medium">Order ID</th>
-                <th className="py-3 px-2 font-medium">Customer</th>
-                <th className="py-3 px-2 font-medium">Product</th>
-                <th className="py-3 px-2 font-medium">Date</th>
-                <th className="py-3 px-2 font-medium">Amount</th>
-                <th className="py-3 px-2 font-medium text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/60">
-              {[
-                {
-                  id: '#BS-1042',
-                  customer: 'Priya Mehta',
-                  product: 'Leather Tote',
-                  date: '19 Aug 2026',
-                  amount: '₹3,499',
-                  status: 'Delivered',
-                  badge: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
-                },
-                {
-                  id: '#BS-1041',
-                  customer: 'Rahul Shah',
-                  product: 'Canvas Backpack',
-                  date: '19 Aug 2026',
-                  amount: '₹1,999',
-                  status: 'Shipped',
-                  badge: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
-                },
-                {
-                  id: '#BS-1040',
-                  customer: 'Ananya Patel',
-                  product: 'Mini Sling',
-                  date: '18 Aug 2026',
-                  amount: '₹999',
-                  status: 'Delivered',
-                  badge: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
-                },
-                {
-                  id: '#BS-1039',
-                  customer: 'Dev Krishnan',
-                  product: 'Office Briefcase',
-                  date: '18 Aug 2026',
-                  amount: '₹4,799',
-                  status: 'Processing',
-                  badge: 'bg-blue-500/10 text-blue-700 dark:text-blue-400',
-                },
-                {
-                  id: '#BS-1038',
-                  customer: 'Sneha Joshi',
-                  product: 'Leather Tote',
-                  date: '17 Aug 2026',
-                  amount: '₹3,499',
-                  status: 'Returned',
-                  badge: 'bg-destructive/10 text-destructive',
-                },
-              ].map((o) => (
-                <tr key={o.id} className="hover:bg-secondary/20 transition-colors">
-                  <td className="py-3.5 px-2 font-mono font-semibold text-primary">
-                    {o.id}
-                  </td>
-                  <td className="py-3.5 px-2 font-medium text-foreground">
-                    {o.customer}
-                  </td>
-                  <td className="py-3.5 px-2 text-muted-foreground">
-                    {o.product}
-                  </td>
-                  <td className="py-3.5 px-2 text-muted-foreground">
-                    {o.date}
-                  </td>
-                  <td className="py-3.5 px-2 font-semibold text-foreground">
-                    {o.amount}
-                  </td>
-                  <td className="py-3.5 px-2 text-right">
-                    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${o.badge}`}>
-                      {o.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* ── Inventory Snapshot & Recent Notifications ── */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {/* Inventory */}
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs">
-          <h2 className="text-base font-semibold text-foreground mb-4">
-            Inventory Snapshot
-          </h2>
-          <div className="space-y-3">
-            {[
-              {
-                icon: Package,
-                color: 'text-primary bg-primary/10',
-                label: 'Total SKUs Active',
-                val: '142 variants',
-              },
-              {
-                icon: AlertTriangle,
-                color: 'text-destructive bg-destructive/10',
-                label: 'Low Stock Alert',
-                val: '11 items remaining',
-              },
-              {
-                icon: Clock,
-                color: 'text-amber-600 bg-amber-500/10',
-                label: 'Pending Factory Restock',
-                val: '4 purchase orders',
-              },
-              {
-                icon: CheckCircle2,
-                color: 'text-emerald-600 bg-emerald-500/10',
-                label: 'Healthy Stock Level',
-                val: '127 products ready',
-              },
-            ].map((m) => {
-              const Icon = m.icon
-              return (
-                <div
-                  key={m.label}
-                  className="flex items-center justify-between border-b border-border/50 py-2.5 last:border-0"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className={`flex size-8 items-center justify-center rounded-lg ${m.color}`}>
-                      <Icon className="size-4" />
-                    </div>
-                    <span className="text-xs text-foreground font-medium">
-                      {m.label}
-                    </span>
-                  </div>
-                  <span className="text-xs font-semibold text-muted-foreground">
-                    {m.val}
-                  </span>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* System Activity & Notifications */}
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-2xs">
-          <h2 className="text-base font-semibold text-foreground mb-4">
-            Recent System Activity
-          </h2>
-          <div className="space-y-3">
-            {[
-              {
-                dot: 'bg-destructive',
-                text: 'Mini Sling is low on stock — only 5 units left in warehouse.',
-                time: '10 min ago',
-              },
-              {
-                dot: 'bg-emerald-500',
-                text: 'Order #BS-1042 delivered to Priya Mehta via BlueDart.',
-                time: '1 hr ago',
-              },
-              {
-                dot: 'bg-amber-500',
-                text: 'Return requested for #BS-1038 (Leather Tote) — Quality check queued.',
-                time: '3 hrs ago',
-              },
-              {
-                dot: 'bg-primary',
-                text: '38 new customers registered on storefront today.',
-                time: 'Today, 9:00 AM',
-              },
-            ].map((n, i) => (
-              <div
-                key={i}
-                className="flex items-start gap-3 border-b border-border/50 py-2.5 last:border-0"
-              >
-                <span className={`mt-1.5 size-2 rounded-full shrink-0 ${n.dot}`} />
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs text-foreground leading-relaxed">
-                    {n.text}
-                  </p>
-                  <p className="text-[10px] text-muted-foreground mt-0.5">
-                    {n.time}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+      <BarcodeLabelsModal open={barcodeModalOpen} onClose={() => setBarcodeModalOpen(false)} />
+      <StockTransferModal open={transferModalOpen} onClose={() => setTransferModalOpen(false)} />
+      <ManageBranchesModal
+        open={manageBranchesModalOpen}
+        onClose={() => setManageBranchesModalOpen(false)}
+      />
+      {invoiceModalOpen && (
+        <PosInvoiceModal
+          open={invoiceModalOpen}
+          onClose={() => setInvoiceModalOpen(false)}
+          order={selectedInvoice}
+        />
+      )}
     </div>
   )
 }

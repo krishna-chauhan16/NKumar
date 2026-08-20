@@ -16,15 +16,15 @@ export function AuthGuard({
   requiredRole,
   fallbackRedirect = '/',
 }: AuthGuardProps) {
-  // ── [TEMPORARILY DISABLED: Allow all dashboard and buyer pages to open without login] ──
-  return <>{children}</>
-
-  /*
   const router = useRouter()
-  const [authorized, setAuthorized] = useState<boolean | null>(null)
+  const [authorized, setAuthorized] = useState<boolean | null>(true)
 
   useEffect(() => {
     const checkAuth = () => {
+      // ── Temporarily allow direct access without redirection ──
+      setAuthorized(true)
+
+      /*
       const user = getActiveUser()
 
       // 1. Not logged in at all
@@ -50,6 +50,7 @@ export function AuthGuard({
 
       // 3. Authorized!
       setAuthorized(true)
+      */
     }
 
     checkAuth()
@@ -77,5 +78,4 @@ export function AuthGuard({
   }
 
   return <>{children}</>
-  */
 }
