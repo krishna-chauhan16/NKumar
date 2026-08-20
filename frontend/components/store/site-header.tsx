@@ -49,7 +49,16 @@ export function SiteHeader() {
   const [mode, setMode] = useState<'login' | 'signup'>('login')
 
   useEffect(() => {
-    setUser(getActiveUser())
+    const syncUser = () => setUser(getActiveUser())
+    syncUser()
+
+    window.addEventListener('auth_state_changed', syncUser)
+    window.addEventListener('storage', syncUser)
+
+    return () => {
+      window.removeEventListener('auth_state_changed', syncUser)
+      window.removeEventListener('storage', syncUser)
+    }
   }, [open])
 
   const openLogin = () => {
@@ -100,12 +109,13 @@ export function SiteHeader() {
                 My Account
               </Link>
             ) : (
-              <Link
-                href="/dashboard"
-                className="rounded-full bg-gold px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-gold-foreground hover:bg-gold/90 transition-colors shadow-2xs"
+              <button
+                type="button"
+                onClick={openLogin}
+                className="rounded-full bg-gold px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-gold-foreground hover:bg-gold/90 transition-colors shadow-2xs cursor-pointer"
               >
-                Seller Portal
-              </Link>
+                Sign In
+              </button>
             )}
           </div>
         </div>
@@ -166,7 +176,7 @@ export function SiteHeader() {
                         <button
                           type="button"
                           onClick={handleLogout}
-                          className="p-1 text-muted-foreground hover:text-destructive text-xs"
+                          className="p-1 text-muted-foreground hover:text-destructive text-xs cursor-pointer"
                           title="Log Out"
                         >
                           <LogOut className="size-3.5" />
@@ -232,17 +242,19 @@ export function SiteHeader() {
 
                 {/* Mobile Drawer Bottom Quick Links */}
                 <div className="p-3 border-t border-border bg-secondary/20 space-y-2">
-                  <Link
-                    href="/dashboard"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center justify-between rounded-xl bg-gold/15 border border-gold/30 px-3 py-2 text-xs font-bold text-gold-foreground"
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <LayoutDashboard className="size-4" />
-                      Seller Operations Dashboard
-                    </span>
-                    <ExternalLink className="size-3 opacity-70" />
-                  </Link>
+                  {user?.role === 'admin' && (
+                    <Link
+                      href="/dashboard"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center justify-between rounded-xl bg-gold/15 border border-gold/30 px-3 py-2 text-xs font-bold text-gold-foreground"
+                    >
+                      <span className="flex items-center gap-1.5">
+                        <LayoutDashboard className="size-4" />
+                        Seller Operations Dashboard
+                      </span>
+                      <ExternalLink className="size-3 opacity-70" />
+                    </Link>
+                  )}
 
                   <div className="grid grid-cols-2 gap-2 pt-1">
                     <a
@@ -374,7 +386,7 @@ export function SiteHeader() {
                   variant="ghost"
                   size="xs"
                   onClick={handleLogout}
-                  className="hidden sm:inline-flex h-8.5 text-xs text-muted-foreground hover:text-destructive"
+                  className="hidden sm:inline-flex h-8.5 text-xs text-muted-foreground hover:text-destructive cursor-pointer"
                   title="Logout"
                 >
                   <LogOut className="size-3.5" />

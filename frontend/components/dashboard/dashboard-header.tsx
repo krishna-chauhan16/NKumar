@@ -17,8 +17,7 @@ import {
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { logoutActiveUser } from '@/lib/auth-store'
 
 export function DashboardHeader() {
   const router = useRouter()
@@ -28,15 +27,11 @@ export function DashboardHeader() {
   const handleLogout = () => {
     setLoggingOut(true)
     try {
-      if (typeof window !== 'undefined') {
-        window.sessionStorage.removeItem('token')
-        window.localStorage.removeItem('token')
-        window.localStorage.removeItem('user')
-      }
+      logoutActiveUser()
       toast.success('Logged out successfully')
       setTimeout(() => {
         router.push('/')
-      }, 400)
+      }, 300)
     } catch (e) {
       console.error('Logout error:', e)
       router.push('/')

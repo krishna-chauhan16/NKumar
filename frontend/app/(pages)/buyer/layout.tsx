@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { SiteFooter } from '@/components/store/site-footer'
+import { AuthGuard } from '@/components/auth/auth-guard'
 
 export const metadata: Metadata = {
   title: 'My Buyer Account | N. Kumar The Bag Shop (Nadiad)',
@@ -12,9 +13,11 @@ export default function BuyerLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <main className="flex-1">{children}</main>
-      <SiteFooter />
-    </div>
+    <AuthGuard fallbackRedirect="/">
+      <div className="flex min-h-screen flex-col bg-background">
+        <main className="flex-1">{children}</main>
+        <SiteFooter />
+      </div>
+    </AuthGuard>
   )
 }

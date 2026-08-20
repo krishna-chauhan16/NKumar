@@ -235,6 +235,7 @@ export function setActiveUser(user: AuthUser, remember = true): void {
       window.localStorage.setItem('token', user.token)
       window.sessionStorage.setItem('token', user.token)
     }
+    window.dispatchEvent(new Event('auth_state_changed'))
   } catch (e) {
     console.error('Error setting active user:', e)
   }
@@ -247,6 +248,7 @@ export function logoutActiveUser(): void {
     window.sessionStorage.removeItem(USER_KEY)
     window.localStorage.removeItem('token')
     window.sessionStorage.removeItem('token')
+    window.dispatchEvent(new Event('auth_state_changed'))
   } catch (e) {
     console.error('Error logging out:', e)
   }
