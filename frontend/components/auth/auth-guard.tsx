@@ -16,6 +16,10 @@ export function AuthGuard({
   requiredRole,
   fallbackRedirect = '/',
 }: AuthGuardProps) {
+  // ── [TEMPORARILY DISABLED: Allow all dashboard and buyer pages to open without login] ──
+  return <>{children}</>
+
+  /*
   const router = useRouter()
   const [authorized, setAuthorized] = useState<boolean | null>(null)
 
@@ -73,4 +77,5 @@ export function AuthGuard({
   }
 
   return <>{children}</>
+  */
 }

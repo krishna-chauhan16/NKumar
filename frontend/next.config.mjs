@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // basePath : "/",
+  devIndicators: false,
   typescript: {
     ignoreBuildErrors: true,
   },

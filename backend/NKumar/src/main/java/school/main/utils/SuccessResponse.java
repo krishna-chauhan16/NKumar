@@ -1,15 +1,11 @@
 package school.main.utils;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
 import org.springframework.http.ResponseEntity;
 
 public class SuccessResponse<T> {
-  private static String message;
-  private static Integer statusCode;
-  private static String status;
+  private String message;
+  private Integer statusCode;
+  private String status;
   private T data;
 
   public SuccessResponse(String message, Integer statusCode, String status, T data) {
@@ -39,5 +35,4 @@ public class SuccessResponse<T> {
   public T getData() {
     return data;
   }
-
 }

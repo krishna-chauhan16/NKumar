@@ -70,7 +70,8 @@ public class SecurityConfig {
         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
         .requestMatchers(
                 "/user/signup",
-                "/user/login")
+                "/user/login",
+                "/user/forgot-password/**")
         .permitAll()
         .anyRequest().authenticated())
 

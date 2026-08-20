@@ -46,7 +46,7 @@ export function SiteHeader() {
   const [user, setUser] = useState<AuthUser | null>(null)
 
   const [open, setOpen] = useState(false)
-  const [mode, setMode] = useState<'login' | 'signup'>('login')
+  const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login')
 
   useEffect(() => {
     const syncUser = () => setUser(getActiveUser())
@@ -428,7 +428,7 @@ export function SiteHeader() {
         </div>
       </div>
 
-      <AuthButtons mode={mode} open={open} setOpen={setOpen} />
+      <AuthButtons mode={mode} open={open} setOpen={setOpen} setMode={setMode} />
     </header>
   )
 }
