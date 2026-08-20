@@ -8,15 +8,20 @@ export function InstagramStrip() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-14 sm:py-20">
       <div className="mb-8 flex flex-col items-center text-center">
-        <span className="flex items-center gap-2 text-xs font-semibold tracking-widest text-accent uppercase">
+        <a
+          href="https://www.instagram.com/nkumarnadiad/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-1.5 text-xs font-bold tracking-widest text-accent uppercase hover:underline"
+        >
           <AtSign className="size-4" />
-          nkumarbagshop
-        </span>
+          nkumarnadiad
+        </a>
         <h2 className="mt-2 font-serif text-3xl font-bold text-foreground text-balance sm:text-4xl">
           Follow Us on Instagram
         </h2>
         <p className="mt-2 max-w-lg text-sm text-muted-foreground text-pretty">
-          Tag us in your travels for a chance to be featured.
+          Follow <strong className="text-foreground">@nkumarnadiad</strong> for latest in-house bag designs, travel luggage arrivals & festival offers.
         </p>
       </div>
 
@@ -24,14 +29,14 @@ export function InstagramStrip() {
         {gallery.map((p) => (
           <a
             key={p.id}
-            href="https://instagram.com"
+            href="https://www.instagram.com/nkumarnadiad/"
             target="_blank"
             rel="noopener noreferrer"
             className="group relative aspect-square overflow-hidden rounded-xl bg-secondary/50"
           >
             <Image
               src={p.image || '/placeholder.svg'}
-              alt={`${p.name} on Instagram`}
+              alt={`${p.name} on Instagram @nkumarnadiad`}
               fill
               sizes="(max-width: 768px) 33vw, 16vw"
               className="object-cover transition-transform duration-500 group-hover:scale-110"

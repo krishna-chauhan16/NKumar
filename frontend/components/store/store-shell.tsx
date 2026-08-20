@@ -10,10 +10,20 @@ import { SiteHeader } from './site-header'
 
 export function StoreShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
-  const isDashboard = pathname?.startsWith('/dashboard')
+  
+  // Exclude routes that have their own dedicated headers/layouts (Admin & Buyer portals)
+  const isDedicatedPortal =
+    pathname?.startsWith('/dashboard') ||
+    pathname?.startsWith('/admin') ||
+    pathname?.startsWith('/buyer')
 
-  if (isDashboard) {
-    return <CartProvider>{children}</CartProvider>
+  if (isDedicatedPortal) {
+    return (
+      <CartProvider>
+        {children}
+        <CartDrawer />
+      </CartProvider>
+    )
   }
 
   return (

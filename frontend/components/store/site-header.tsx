@@ -6,17 +6,20 @@ import {
   ExternalLink,
   LayoutDashboard,
   LogIn,
+  LogOut,
   Menu,
   MessageCircle,
+  Package,
   Phone,
   Search,
   ShoppingBag,
   Store,
   User,
   UserPlus,
+  Wrench,
   X,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
@@ -30,6 +33,8 @@ import {
 import { categories } from '@/lib/products'
 import { useCart } from './cart-context'
 import { AuthButtons } from './auth'
+import { AuthUser, getActiveUser, logoutActiveUser } from '@/lib/auth-store'
+import { toast } from 'sonner'
 
 function categoryHref(name: string) {
   return `/category/${encodeURIComponent(name)}`
@@ -38,9 +43,14 @@ function categoryHref(name: string) {
 export function SiteHeader() {
   const { count, openCart } = useCart()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [user, setUser] = useState<AuthUser | null>(null)
 
   const [open, setOpen] = useState(false)
   const [mode, setMode] = useState<'login' | 'signup'>('login')
+
+  useEffect(() => {
+    setUser(getActiveUser())
+  }, [open])
 
   const openLogin = () => {
     setMode('login')
@@ -52,6 +62,12 @@ export function SiteHeader() {
     setMode('signup')
     setOpen(true)
     setMobileOpen(false)
+  }
+
+  const handleLogout = () => {
+    logoutActiveUser()
+    setUser(null)
+    toast.success('Logged out successfully')
   }
 
   return (
@@ -69,12 +85,28 @@ export function SiteHeader() {
             >
               <Phone className="size-3.5" /> +91 99982 33335
             </a>
-            <Link
-              href="/dashboard"
-              className="rounded-full bg-gold px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-gold-foreground hover:bg-gold/90 transition-colors shadow-2xs"
-            >
-              Seller Panel
-            </Link>
+            {user?.role === 'admin' ? (
+              <Link
+                href="/dashboard"
+                className="rounded-full bg-gold px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-gold-foreground hover:bg-gold/90 transition-colors shadow-2xs"
+              >
+                Admin Panel
+              </Link>
+            ) : user ? (
+              <Link
+                href="/buyer"
+                className="rounded-full bg-gold px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-gold-foreground hover:bg-gold/90 transition-colors shadow-2xs"
+              >
+                My Account
+              </Link>
+            ) : (
+              <Link
+                href="/dashboard"
+                className="rounded-full bg-gold px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-gold-foreground hover:bg-gold/90 transition-colors shadow-2xs"
+              >
+                Seller Portal
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -114,26 +146,70 @@ export function SiteHeader() {
                     </div>
                   </div>
 
-                  {/* Mobile Login / Signup CTAs inside Drawer */}
-                  <div className="mt-4 grid grid-cols-2 gap-2">
-                    <Button
-                      size="sm"
-                      onClick={openLogin}
-                      className="h-9 w-full bg-primary text-primary-foreground text-xs font-semibold gap-1.5"
-                    >
-                      <LogIn className="size-3.5" />
-                      Log In
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={openSignup}
-                      className="h-9 w-full border-primary/30 text-primary hover:bg-primary/10 text-xs font-semibold gap-1.5"
-                    >
-                      <UserPlus className="size-3.5" />
-                      Sign Up
-                    </Button>
-                  </div>
+                  {/* Logged in User Card or Login/Signup CTAs inside Drawer */}
+                  {user ? (
+                    <div className="mt-3.5 rounded-xl border border-primary/20 bg-card p-3 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <div className="flex size-7 items-center justify-center rounded-full bg-primary font-bold text-xs text-primary-foreground">
+                            {user.firstname?.charAt(0) || 'U'}
+                          </div>
+                          <div>
+                            <div className="font-bold text-xs text-foreground leading-none">
+                              {user.name || user.firstname}
+                            </div>
+                            <div className="text-[10px] text-muted-foreground capitalize">
+                              {user.role} Account
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleLogout}
+                          className="p-1 text-muted-foreground hover:text-destructive text-xs"
+                          title="Log Out"
+                        >
+                          <LogOut className="size-3.5" />
+                        </button>
+                      </div>
+
+                      <Link
+                        href={user.role === 'admin' ? '/dashboard' : '/buyer'}
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center justify-center gap-1.5 w-full h-8 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
+                      >
+                        {user.role === 'admin' ? (
+                          <>
+                            <LayoutDashboard className="size-3.5" /> Open Admin Panel
+                          </>
+                        ) : (
+                          <>
+                            <Package className="size-3.5" /> My Orders & Portal
+                          </>
+                        )}
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="mt-4 grid grid-cols-2 gap-2">
+                      <Button
+                        size="sm"
+                        onClick={openLogin}
+                        className="h-9 w-full bg-primary text-primary-foreground text-xs font-semibold gap-1.5"
+                      >
+                        <LogIn className="size-3.5" />
+                        Log In
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={openSignup}
+                        className="h-9 w-full border-primary/30 text-primary hover:bg-primary/10 text-xs font-semibold gap-1.5"
+                      >
+                        <UserPlus className="size-3.5" />
+                        Sign Up
+                      </Button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Categories Navigation */}
@@ -283,34 +359,59 @@ export function SiteHeader() {
               )}
             </button>
 
-            {/* Mobile Header Quick Auth Button */}
-            <Button
-              variant="outline"
-              size="xs"
-              onClick={openLogin}
-              className="h-8 px-2 text-xs font-semibold sm:hidden gap-1 border-primary/30 text-primary hover:bg-primary/10"
-            >
-              <User className="size-3.5" />
-              <span>Login</span>
-            </Button>
+            {/* User Account / Auth Actions */}
+            {user ? (
+              <div className="flex items-center gap-1.5">
+                <Link
+                  href={user.role === 'admin' ? '/dashboard' : '/buyer'}
+                  className="flex items-center gap-1.5 h-8.5 px-3 rounded-lg bg-primary text-primary-foreground text-xs font-semibold shadow-xs"
+                >
+                  <User className="size-3.5" />
+                  <span>{user.firstname || (user.role === 'admin' ? 'Admin' : 'Account')}</span>
+                </Link>
 
-            {/* Desktop Auth Buttons */}
-            <Button
-              className="ml-1 hidden sm:inline-flex h-9 text-xs font-medium"
-              size="sm"
-              onClick={openLogin}
-            >
-              Log In
-            </Button>
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={handleLogout}
+                  className="hidden sm:inline-flex h-8.5 text-xs text-muted-foreground hover:text-destructive"
+                  title="Logout"
+                >
+                  <LogOut className="size-3.5" />
+                </Button>
+              </div>
+            ) : (
+              <>
+                {/* Mobile Header Quick Auth Button */}
+                <Button
+                  variant="outline"
+                  size="xs"
+                  onClick={openLogin}
+                  className="h-8 px-2 text-xs font-semibold sm:hidden gap-1 border-primary/30 text-primary hover:bg-primary/10"
+                >
+                  <User className="size-3.5" />
+                  <span>Login</span>
+                </Button>
 
-            <Button
-              variant="outline"
-              className="hidden sm:inline-flex h-9 text-xs font-medium border-primary/30 text-primary hover:bg-primary/10"
-              size="sm"
-              onClick={openSignup}
-            >
-              Sign Up
-            </Button>
+                {/* Desktop Auth Buttons */}
+                <Button
+                  className="ml-1 hidden sm:inline-flex h-9 text-xs font-medium"
+                  size="sm"
+                  onClick={openLogin}
+                >
+                  Log In
+                </Button>
+
+                <Button
+                  variant="outline"
+                  className="hidden sm:inline-flex h-9 text-xs font-medium border-primary/30 text-primary hover:bg-primary/10"
+                  size="sm"
+                  onClick={openSignup}
+                >
+                  Sign Up
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </div>

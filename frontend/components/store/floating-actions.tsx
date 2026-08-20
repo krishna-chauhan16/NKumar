@@ -24,18 +24,18 @@ export function FloatingActions() {
       )}
     >
       <a
-        href="tel:+919000000000"
-        aria-label="Call us"
-        className="flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105"
+        href="tel:+919998233335"
+        aria-label="Call N. Kumar The Bag Shop"
+        className="flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-110"
       >
         <Phone className="size-5" />
       </a>
       <a
-        href="https://wa.me/919000000000"
+        href="https://wa.me/919998233335?text=Hello%20N.Kumar%20The%20Bag%20Shop%20Nadiad"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Chat on WhatsApp"
-        className="flex size-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl transition-transform hover:scale-105"
+        aria-label="Chat on WhatsApp (+91 99982 33335)"
+        className="flex size-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl transition-transform hover:scale-110"
       >
         <MessageCircle className="size-7" />
       </a>
